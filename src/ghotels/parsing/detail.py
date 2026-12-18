@@ -7,6 +7,7 @@ Slot            Content
 ======  =====================================================================
 [2][1][0][0][0]  street address
 [2][2][0]        phone number
+[2][29][2]       official website URL
 [6][2][2]        featured provider list (per-OTA room-level offers)
 [6][2][21]       organic provider list (summary-only, no room blocks)
 [7][3]           sampled guest reviews
@@ -28,7 +29,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from ghotels.errors import ProtocolError
-from ghotels.models.detail import CancellationKind, HotelDetail, Rate, Review, Room
+from ghotels.models.detail import (
+    CancellationKind,
+    HotelDetail,
+    Rate,
+    Review,
+    Room,
+    SummaryOffer,
+)
 from ghotels.parsing._pluck import google_url, pluck, positive_int
 from ghotels.parsing.cancellation import cancellation_from_slot
 from ghotels.parsing.entry import find_hotel_entries, parse_hotel_entry
@@ -38,6 +46,9 @@ if TYPE_CHECKING:
     from datetime import date
 
 _HTML_TAG_RE: Final = re.compile(r"<[^>]+>")
+_PRICE_LABEL_RE: Final = re.compile(
+    r"^\D*(\d{1,3}(?:(?P<sep>[,\.\s\u00a0\u202f])\d{3}(?:(?P=sep)\d{3})*)?|\d+)\D*$"
+)
 _MAX_AMENITY_LABELS: Final = 40
 _MAX_REVIEWS: Final = 5
 _MIN_REVIEW_BODY_LEN: Final = 40
@@ -91,7 +102,9 @@ def parse_detail_response(
         description=_string_slot(entry, 11, 0),
         address=_string_slot(entry, 2, 1, 0, 0, 0),
         phone=_string_slot(entry, 2, 2, 0),
+        website_url=_http_url_slot(entry, 2, 29, 2),
         rooms=_rooms(entry, currency, reference),
+        summary_offers=_summary_offers(entry, currency, reference),
         amenity_labels=_amenity_labels(entry),
         reviews=_reviews(entry),
     )
@@ -100,6 +113,11 @@ def parse_detail_response(
 def _string_slot(entry: list[Any], *path: int) -> str | None:
     value = pluck(entry, *path)
     return value if isinstance(value, str) and value else None
+
+
+def _http_url_slot(entry: list[Any], *path: int) -> str | None:
+    value = pluck(entry, *path)
+    return value if isinstance(value, str) and value.startswith(("http://", "https://")) else None
 
 
 def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Room, ...]:
@@ -294,3 +312,54 @@ def _review(entry: object) -> Review | None:
     if body is None:
         return None
     return Review(author=author, rating=rating, body=body)
+
+
+def _parse_price_label(slot: object) -> int | None:
+    """Parse a formatted whole-unit currency label from ``[formatted_str, ...]``."""
+    if not isinstance(slot, list) or not slot or not isinstance(slot[0], str):
+        return None
+    match = _PRICE_LABEL_RE.match(slot[0])
+    if match is None:
+        return None
+    sep = match.group("sep")
+    digits = match.group(1).replace(sep, "") if sep else match.group(1)
+    amount = int(digits)
+    return amount if 0 < amount <= _TOTAL_PRICE_MAX else None
+
+
+def _parse_summary_offer(
+    item: object, currency: str, reference: date | None
+) -> SummaryOffer | None:
+    if not isinstance(item, list):
+        return None
+    provider = pluck(item, 0, 0)
+    if not isinstance(provider, str) or not provider:
+        return None
+    price = _parse_price_label(pluck(item, 12, 4))
+    if price is None:
+        return None
+    return SummaryOffer(
+        provider=provider,
+        price=price,
+        currency=currency,
+        total_price=_parse_price_label(pluck(item, 12, 5)),
+        is_official=pluck(item, 0, 5) is True,
+        cancellation=cancellation_from_slot(pluck(item, 12, 12, 1), reference),
+        booking_url=google_url(pluck(item, 0, 2)),
+    )
+
+
+def _summary_offers(
+    entry: list[Any], currency: str, reference: date | None
+) -> tuple[SummaryOffer, ...]:
+    """Extract property-level organic providers from ``[6][2][21]``, sorted cheapest first."""
+    providers = pluck(entry, 6, 2, 21)
+    if not isinstance(providers, list):
+        return ()
+    offers = [
+        offer
+        for item in providers
+        if (offer := _parse_summary_offer(item, currency, reference)) is not None
+    ]
+    offers.sort(key=lambda o: (o.price, o.provider))
+    return tuple(offers)

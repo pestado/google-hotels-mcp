@@ -12,6 +12,7 @@ from ghotels.models.detail import (
     Rate,
     Review,
     Room,
+    SummaryOffer,
 )
 from ghotels.models.enums import (
     Amenity,
@@ -52,4 +53,5 @@ __all__ = [
     "SearchFilters",
     "SortBy",
     "StayDates",
+    "SummaryOffer",
 ]
