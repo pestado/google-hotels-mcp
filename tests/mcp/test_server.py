@@ -43,10 +43,17 @@ def tool_payload(result):
 class TestSurface:
     async def test_three_tools_two_prompts_one_resource(self):
         async with Client(mcp) as client:
-            tools = {t.name for t in await client.list_tools()}
+            tools = await client.list_tools()
             prompts = {p.name for p in await client.list_prompts()}
             resources = [str(r.uri) for r in await client.list_resources()]
-        assert tools == {"search_hotels", "get_hotel_details", "search_hotels_with_details"}
+        assert {t.name for t in tools} == {
+            "search_hotels",
+            "get_hotel_details",
+            "search_hotels_with_details",
+        }
+        for tool in tools:
+            props = tool.input_schema.get("properties", {})
+            assert all(prop.get("description") for prop in props.values()), tool.name
         assert prompts == {"choosing-a-tool", "compare-hotels-in-city"}
         assert resources == ["resource://google-hotels-mcp/configuration"]
 
@@ -68,6 +75,19 @@ class TestSearchHotels:
         assert envelope["kind"] == "search"
         assert envelope["count"] == 20
         assert envelope["results"][0]["entity_key"]
+
+    async def test_compact_strips_bulky_fields(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "search_hotels", {"query": "new york hotels", "max_results": 3, "compact": True}
+            )
+        envelope = tool_payload(result)
+        assert envelope["ok"] is True
+        for hotel in envelope["results"]:
+            assert "image_urls" not in hotel
+            assert len(hotel["nearby"]) <= 5
+            if hotel["rating"]:
+                assert "histogram" not in hotel["rating"]
 
     async def test_case_insensitive_enums(self):
         async with Client(mcp) as client:
@@ -125,6 +145,16 @@ class TestGetHotelDetails:
         (record,) = envelope["results"]
         assert record["rooms"][0]["rates"][0]["currency"] == "USD"
 
+    async def test_compact_and_max_rooms(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "get_hotel_details",
+                {"entity_key": "ChkX", **DATE_ARGS, "max_rooms": 1, "compact": True},
+            )
+        (record,) = tool_payload(result)["results"]
+        assert "image_urls" not in record
+        assert len(record["rooms"]) <= 1
+
     async def test_bad_date_is_error_envelope(self):
         async with Client(mcp) as client:
             result = await client.call_tool(
@@ -148,6 +178,26 @@ class TestSearchWithDetails:
         assert envelope["kind"] == "enrich"
         assert envelope["count"] == 2
         assert all(item["ok"] and item["detail"] for item in envelope["results"])
+
+    async def test_enrich_compact_omits_duplicate_hotel(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "search_hotels_with_details",
+                {
+                    "query": "new york hotels",
+                    **DATE_ARGS,
+                    "max_hotels": 2,
+                    "max_rooms": 1,
+                    "compact": True,
+                },
+            )
+        envelope = tool_payload(result)
+        assert envelope["ok"] is True
+        for item in envelope["results"]:
+            assert item["ok"] is True
+            assert "hotel" not in item
+            assert "image_urls" not in item["detail"]
+            assert len(item["detail"]["rooms"]) <= 1
 
 
 class TestPrompts:
