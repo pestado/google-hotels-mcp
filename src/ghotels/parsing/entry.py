@@ -32,6 +32,7 @@ from __future__ import annotations
 import base64
 import binascii
 import re
+from dataclasses import dataclass
 from datetime import date
 from typing import Any, Final
 
@@ -58,6 +59,32 @@ _TRAVEL_MODES: Final = {0: "walk", 1: "drive", 2: "transit", 3: "bike"}
 _LEADING_INT_RE: Final = re.compile(r"(\d+)")
 
 
+@dataclass(frozen=True)
+class _Coordinates:
+    latitude: float
+    longitude: float
+
+
+@dataclass(frozen=True)
+class _PriceBreakdown:
+    total_amount: int
+    taxes_and_fees: int
+
+
+@dataclass(frozen=True)
+class _RateWindow:
+    check_in: date
+    check_out: date
+
+
+@dataclass(frozen=True)
+class _EntryMetadata:
+    categories: list[CategoryScore]
+    check_in_time: str | None
+    check_out_time: str | None
+    nearby: tuple[NearbyPlace, ...]
+
+
 def extract_kgmid(entity_key: str) -> str | None:
     """Pull the ``/g/...`` or ``/m/...`` KGMID out of a base64 entity key."""
     padded = entity_key + "=" * (-len(entity_key) % 4)
@@ -77,11 +104,7 @@ def extract_kgmid(entity_key: str) -> str | None:
 
 
 def _is_hotel_entry(node: object) -> bool:
-    """Structural test: name at [1], coords at [2][0], an id at [9] or [20].
-
-    Star class is deliberately NOT required — budget and boutique properties
-    often lack one and must still surface.
-    """
+    """Structural test: name at [1], coords at [2][0], an id at [9] or [20]."""
     if not isinstance(node, list) or len(node) < _MIN_ENTRY_LEN:
         return False
     name = pluck(node, 1)
@@ -126,9 +149,8 @@ def parse_hotel_entry(entry: list[Any]) -> Hotel | None:
         return None
 
     entity_key = _string_at(entry, 20)
-    latitude, longitude = _coordinates(entry)
-    star_class, star_label = _star_info(entry)
-    categories, check_in_time, check_out_time, nearby = _entry_metadata(entry)
+    coords = _coordinates(entry)
+    meta = _entry_metadata(entry)
 
     return Hotel(
         name=name,
@@ -136,16 +158,16 @@ def parse_hotel_entry(entry: list[Any]) -> Hotel | None:
         kgmid=extract_kgmid(entity_key) if entity_key else None,
         fid=_string_at(entry, 9),
         google_hotel_id=_string_at(entry, 25),
-        latitude=latitude,
-        longitude=longitude,
-        star_class=star_class,
-        star_class_label=star_label,
+        latitude=coords.latitude if coords else None,
+        longitude=coords.longitude if coords else None,
+        star_class=_star_class(entry),
+        star_class_label=_star_class_label(entry),
         price=_price_snapshot(entry),
-        rating=_rating_summary(entry, categories),
+        rating=_rating_summary(entry, meta.categories),
         amenities=_amenity_set(entry),
-        check_in_time=check_in_time,
-        check_out_time=check_out_time,
-        nearby=tuple(nearby[:_MAX_NEARBY]),
+        check_in_time=meta.check_in_time,
+        check_out_time=meta.check_out_time,
+        nearby=meta.nearby,
         image_urls=tuple(_image_urls(entry)),
     )
 
@@ -155,35 +177,38 @@ def _string_at(entry: list[Any], index: int) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def _coordinates(entry: list[Any]) -> tuple[float | None, float | None]:
+def _coordinates(entry: list[Any]) -> _Coordinates | None:
     pair = pluck(entry, 2, 0)
     if isinstance(pair, list) and len(pair) == _COORD_PAIR_LEN:
         lat, lng = pair
         if is_number(lat) and is_number(lng):
-            return float(lat), float(lng)
-    return None, None
+            return _Coordinates(latitude=float(lat), longitude=float(lng))
+    return None
 
 
-def _star_info(entry: list[Any]) -> tuple[int | None, str | None]:
+def _star_class(entry: list[Any]) -> int | None:
+    stars = pluck(entry, 3, 1)
+    return stars if is_int(stars) and 1 <= stars <= _MAX_STAR else None
+
+
+def _star_class_label(entry: list[Any]) -> str | None:
     block = pluck(entry, 3)
     if not isinstance(block, list) or len(block) < 2:  # noqa: PLR2004 - [label, stars] pair
-        return None, None
-    label = block[0] if isinstance(block[0], str) else None
-    stars = block[1] if is_int(block[1]) and 1 <= block[1] <= _MAX_STAR else None
-    return stars, label
+        return None
+    return block[0] if isinstance(block[0], str) else None
 
 
-def _price_breakdown(entry: list[Any]) -> tuple[int | None, int | None]:
+def _price_breakdown(entry: list[Any]) -> _PriceBreakdown | None:
     """Read ``[base, tax, fee, grand_total]`` at ``[6][2][44]``."""
     raw = pluck(entry, 6, 2, 44)
     if not (isinstance(raw, list) and len(raw) >= _BREAKDOWN_LEN):
-        return None, None
+        return None
     if not all(is_number(v) for v in raw[:_BREAKDOWN_LEN]):
-        return None, None
+        return None
     _, tax, fee, grand_total = raw[:_BREAKDOWN_LEN]
     if grand_total <= 0 or tax < 0 or fee < 0:
-        return None, None
-    return round(grand_total), round(tax + fee)
+        return None
+    return _PriceBreakdown(total_amount=round(grand_total), taxes_and_fees=round(tax + fee))
 
 
 def _price_snapshot(entry: list[Any]) -> PriceSnapshot | None:
@@ -195,30 +220,30 @@ def _price_snapshot(entry: list[Any]) -> PriceSnapshot | None:
     if not isinstance(currency, str) or not currency:
         return None
 
-    check_in, check_out = _rate_window(pluck(entry, 6, 1, 4))
-    total_amount, taxes_and_fees = _price_breakdown(entry)
+    window = _rate_window(pluck(entry, 6, 1, 4))
+    breakdown = _price_breakdown(entry)
     return PriceSnapshot(
         amount=round(display),
         currency=currency,
-        total_amount=total_amount,
-        taxes_and_fees=taxes_and_fees,
-        check_in=check_in,
-        check_out=check_out,
+        total_amount=breakdown.total_amount if breakdown else None,
+        taxes_and_fees=breakdown.taxes_and_fees if breakdown else None,
+        check_in=window.check_in if window else None,
+        check_out=window.check_out if window else None,
     )
 
 
-def _rate_window(block: object) -> tuple[date | None, date | None]:
+def _rate_window(block: object) -> _RateWindow | None:
     if not (isinstance(block, list) and len(block) >= 2):  # noqa: PLR2004 - [in, out] pair
-        return None, None
+        return None
     dates: list[date] = []
     for ymd in block[:2]:
         if not (isinstance(ymd, list) and len(ymd) == 3 and all(is_int(x) for x in ymd)):  # noqa: PLR2004 - [Y, M, D]
-            return None, None
+            return None
         try:
             dates.append(date(*ymd))
         except ValueError:
-            return None, None
-    return dates[0], dates[1]
+            return None
+    return _RateWindow(check_in=dates[0], check_out=dates[1])
 
 
 def _rating_summary(entry: list[Any], categories: list[CategoryScore]) -> RatingSummary | None:
@@ -342,10 +367,8 @@ def _nearby_place(node: list[Any]) -> NearbyPlace | None:
     )
 
 
-def _entry_metadata(
-    entry: list[Any],
-) -> tuple[list[CategoryScore], str | None, str | None, list[NearbyPlace]]:
-    """Walk the [2] subtree for category scores, check-in/out times, nearby places."""
+def _entry_metadata(entry: list[Any]) -> _EntryMetadata:
+    """Walk the [2] subtree for category scores, check-in/out times, and nearby places."""
     categories: list[CategoryScore] = []
     check_in_time: str | None = None
     check_out_time: str | None = None
@@ -372,4 +395,9 @@ def _entry_metadata(
             visit(child)
 
     visit(pluck(entry, 2))
-    return categories, check_in_time, check_out_time, nearby
+    return _EntryMetadata(
+        categories=categories,
+        check_in_time=check_in_time,
+        check_out_time=check_out_time,
+        nearby=tuple(nearby[:_MAX_NEARBY]),
+    )
