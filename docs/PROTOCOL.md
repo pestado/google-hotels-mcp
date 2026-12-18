@@ -173,6 +173,12 @@ for list-view results and detail responses is documented alongside the
 parsers in `src/ghotels/parsing/` (see that package's docstrings), with
 captured fixtures under `tests/fixtures/`.
 
+Detail-mode notes:
+- `entry[6][2][2]` holds featured providers with room blocks; `entry[6][2][21]`
+  holds summary-only organic providers (often the source of lower headline prices).
+- Rate plans carry no tax-inclusion boolean, and bathroom privacy is only present
+  when included in `room[0]`.
+
 ## Operational notes
 
 - **Rate limiting**: stay at or below ~10 requests/second (the

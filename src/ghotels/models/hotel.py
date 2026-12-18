@@ -15,12 +15,16 @@ from ghotels.models.enums import Amenity  # noqa: TC001 - pydantic needs the run
 
 
 class PriceSnapshot(BaseModel):
-    """The cheapest rate Google surfaced for a specific date window."""
+    """Headline rate Google surfaced for a specific date window."""
 
     model_config = ConfigDict(frozen=True)
 
     amount: int
     currency: str
+    total_amount: int | None = Field(default=None, description="Total stay price, when present.")
+    taxes_and_fees: int | None = Field(
+        default=None, description="Combined taxes and fees for the stay, when present."
+    )
     check_in: date | None = None
     check_out: date | None = None
 

@@ -36,13 +36,18 @@ class TestGolden:
         assert golden["address"].startswith("80 Columbus Cir")
         assert golden["phone"].startswith("+1")
         assert golden["description"]
-        (room,) = golden["rooms"]
-        assert len(room["rates"]) == 4
-        prices = [rate["price"] for rate in room["rates"]]
-        assert prices == sorted(prices)
-        assert all(rate["currency"] == "USD" for rate in room["rates"])
-        deadlines = [rate["cancellation"]["free_until"] for rate in room["rates"]]
-        assert all(d and d.startswith("2026-09-0") for d in deadlines)
+        rooms = golden["rooms"]
+        assert len(rooms) == 26
+        assert rooms[0]["name"] == "King Room with River View"
+        assert rooms[0]["max_occupancy"] == 3
+        assert rooms[0]["rates"][0]["provider"] == "Booking.com"
+        assert rooms[0]["rates"][0]["price"] == 1084
+        assert rooms[0]["rates"][0]["total_price"] == 3252
+        assert [r["rates"][0]["price"] for r in rooms] == sorted(
+            r["rates"][0]["price"] for r in rooms
+        )
+        providers = {rate["provider"] for room in rooms for rate in room["rates"]}
+        assert providers == {"Booking.com", "Expedia.co.uk", "Hotels.com", "Mandarinoriental.com"}
         assert len(golden["reviews"]) == 2
         assert all(review["body"] for review in golden["reviews"])
 
@@ -56,14 +61,20 @@ def make_detail_entry():
     entry[11] = ["A lovely test property."]
     entry[20] = "ChkI-detail"
     provider = [
-        ["Booking.com", None, "/aclk?deeplink"],
+        ["Booking.com", 184, "/aclk?provider"],
         [
             [
                 "King Room",
                 None,
                 [
-                    [None, None, [True, "Sep 8", "11:59 PM"], None, [None, None, None, None, 180]],
-                    [None, None, [False], None, [None, None, None, None, 150]],
+                    [
+                        "/aclk?rate-180",
+                        [2],
+                        [True, "Sep 8", "11:59 PM"],
+                        None,
+                        [None, None, None, None, 180],
+                    ],
+                    ["/aclk?deeplink", [2], [False], None, [None, None, None, None, 150]],
                 ],
             ],
         ],
@@ -73,13 +84,17 @@ def make_detail_entry():
 
 
 class TestSyntheticDetail:
-    def test_cheapest_rate_and_its_own_cancellation_win(self):
+    def test_preserves_distinct_cancellation_plans_cheapest_first(self):
         detail = parse_detail_response([make_detail_entry()], reference=REFERENCE)
         (room,) = detail.rooms
-        (rate,) = room.rates
-        assert rate.price == 150
-        assert rate.cancellation.kind is CancellationKind.NON_REFUNDABLE
-        assert rate.booking_url == "https://www.google.com/aclk?deeplink"
+        assert room.name == "King Room"
+        non_ref, refundable = room.rates
+        assert non_ref.price == 150
+        assert non_ref.cancellation.kind is CancellationKind.NON_REFUNDABLE
+        assert non_ref.booking_url == "https://www.google.com/aclk?deeplink"
+        assert refundable.price == 180
+        assert refundable.cancellation.kind is CancellationKind.FREE_UNTIL
+        assert refundable.booking_url == "https://www.google.com/aclk?rate-180"
 
     def test_requested_currency_propagates_to_rates(self):
         """Detail responses carry no currency — the request context must (fix PR #5)."""
@@ -141,3 +156,83 @@ class TestReviews:
         assert review.body == "“Loved the pool and the staff.”"
         assert review.author == "Jane D"
         assert review.rating is None
+
+
+class TestRoomsAndPriceFloor:
+    def test_sub_20_hostel_rates_and_room_details_preserved(self):
+        entry = make_detail_entry()
+        providers = [
+            [
+                ["Booking.com", 184, "/aclk?provider-booking"],
+                [
+                    [
+                        "Bed in 6-Bed Mixed Dormitory (Shared Bathroom)",
+                        None,
+                        [
+                            [
+                                "/aclk?dorm-rate",
+                                [1],
+                                [False],
+                                None,
+                                [None, None, None, None, 14],
+                                [None, None, None, None, 28],
+                                None,
+                                True,
+                            ],
+                            [None, [1], [False], None, [None, None, None, None, 0]],
+                            [None, [1], [False], None, [None, None, None, None, True]],
+                        ],
+                    ],
+                    [
+                        "Private Double Room (En-Suite Bathroom)",
+                        None,
+                        [
+                            [
+                                None,
+                                [2],
+                                [True, "Sep 9", "6:00 PM"],
+                                None,
+                                [None, None, None, None, 65],
+                                [None, None, None, None, 130],
+                                None,
+                                None,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]
+        entry[6] = [None, None, [None, None, providers]]
+
+        detail = parse_detail_response([entry], requested_currency="EUR", reference=REFERENCE)
+        assert [room.name for room in detail.rooms] == [
+            "Bed in 6-Bed Mixed Dormitory (Shared Bathroom)",
+            "Private Double Room (En-Suite Bathroom)",
+        ]
+        dorm, private = detail.rooms
+        assert dorm.max_occupancy == 1
+        assert dorm.rates[0].price == 14
+        assert dorm.rates[0].total_price == 28
+        assert dorm.rates[0].breakfast_included is True
+        assert dorm.rates[0].booking_url == "https://www.google.com/aclk?dorm-rate"
+        assert private.max_occupancy == 2
+        assert private.rates[0].price == 65
+        assert private.rates[0].booking_url is None
+
+    def test_missing_room_blocks_or_blank_room_names_skipped(self):
+        entry = make_detail_entry()
+        providers = [
+            [["Booking.com", 184, "/aclk?header-only"]],
+            [
+                ["Expedia", 89, "/aclk?expedia"],
+                [
+                    [
+                        "   ",
+                        None,
+                        [["/aclk?blank", [2], [False], None, [None, None, None, None, 95]]],
+                    ]
+                ],
+            ],
+        ]
+        entry[6] = [None, None, [None, None, providers]]
+        assert parse_detail_response([entry], reference=REFERENCE).rooms == ()
