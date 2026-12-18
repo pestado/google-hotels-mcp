@@ -46,8 +46,9 @@ if TYPE_CHECKING:
     from datetime import date
 
 _HTML_TAG_RE: Final = re.compile(r"<[^>]+>")
-_NUMBER_TOKEN_RE: Final = re.compile(r"\d+(?:[.,\s\u00a0\u202f]\d+)*")
-_THOUSANDS_GROUP_LEN: Final = 3
+_PRICE_LABEL_RE: Final = re.compile(
+    r"^\D*(\d{1,3}(?:(?P<sep>[,\.\s\u00a0\u202f])\d{3}(?:(?P=sep)\d{3})*)?|\d+)\D*$"
+)
 _MAX_AMENITY_LABELS: Final = 40
 _MAX_REVIEWS: Final = 5
 _MIN_REVIEW_BODY_LEN: Final = 40
@@ -227,92 +228,6 @@ def _rooms_block(entry: list[Any]) -> list[Any] | None:
     return None
 
 
-def _parse_mixed_separators(token: str) -> int | None:
-    dec = "," if token.rfind(",") > token.rfind(".") else "."
-    thou = "." if dec == "," else ","
-    whole, frac = token.rsplit(dec, 1)
-    if thou in frac or not all(len(p) == _THOUSANDS_GROUP_LEN for p in whole.split(thou)[1:]):
-        return None
-    return round(float(f"{whole.replace(thou, '')}.{frac}"))
-
-
-def _parse_single_separator(token: str, sep: str) -> int | None:
-    parts = token.split(sep)
-    if len(parts) > 2:  # noqa: PLR2004 - multiple thousands groups
-        return (
-            int("".join(parts)) if all(len(p) == _THOUSANDS_GROUP_LEN for p in parts[1:]) else None
-        )
-    if len(parts[1]) == _THOUSANDS_GROUP_LEN and len(parts[0]) <= _THOUSANDS_GROUP_LEN:
-        return int(parts[0] + parts[1])
-    if len(parts[1]) in (1, 2):
-        return round(float(f"{parts[0]}.{parts[1]}"))
-    return None
-
-
-def _parse_numeric_string(text: str) -> int | None:
-    """Parse a formatted currency amount (US or EU separators); ``None`` if ambiguous."""
-    tokens = _NUMBER_TOKEN_RE.findall(text)
-    if len(tokens) != 1:
-        return None
-    token = re.sub(r"[\s\u00a0\u202f]+", "", tokens[0])
-    has_comma, has_dot = "," in token, "." in token
-    if has_comma and has_dot:
-        amount = _parse_mixed_separators(token)
-    elif has_comma or has_dot:
-        amount = _parse_single_separator(token, "," if has_comma else ".")
-    else:
-        amount = int(token)
-    return amount if amount is not None and amount > 0 else None
-
-
-def _parse_display_price(slot: object) -> int | None:
-    """Parse a positive integer price from ``[formatted_str, ...]`` or numeric slot ``[4]``."""
-    if not isinstance(slot, list) or not slot:
-        return None
-    numeric = positive_int(pluck(slot, 4), ceiling=_TOTAL_PRICE_MAX)
-    if numeric is not None:
-        return numeric
-    return _parse_numeric_string(slot[0]) if isinstance(slot[0], str) else None
-
-
-def _parse_summary_offer(
-    item: object, currency: str, reference: date | None
-) -> SummaryOffer | None:
-    if not isinstance(item, list):
-        return None
-    provider = pluck(item, 0, 0)
-    if not isinstance(provider, str) or not provider:
-        return None
-    price = _parse_display_price(pluck(item, 12, 4))
-    if price is None:
-        return None
-    return SummaryOffer(
-        provider=provider,
-        price=price,
-        currency=currency,
-        total_price=_parse_display_price(pluck(item, 12, 5)),
-        is_official=pluck(item, 0, 5) is True,
-        cancellation=cancellation_from_slot(pluck(item, 12, 12, 1), reference),
-        booking_url=google_url(pluck(item, 0, 2)),
-    )
-
-
-def _summary_offers(
-    entry: list[Any], currency: str, reference: date | None
-) -> tuple[SummaryOffer, ...]:
-    """Extract property-level organic providers from ``[6][2][21]``, sorted cheapest first."""
-    providers = pluck(entry, 6, 2, 21)
-    if not isinstance(providers, list):
-        return ()
-    offers = [
-        offer
-        for item in providers
-        if (offer := _parse_summary_offer(item, currency, reference)) is not None
-    ]
-    offers.sort(key=lambda o: (o.price, o.provider))
-    return tuple(offers)
-
-
 def _amenity_labels(entry: list[Any]) -> tuple[str, ...]:
     """Read the grouped label records at [10][0]."""
     groups = pluck(entry, 10, 0)
@@ -397,3 +312,54 @@ def _review(entry: object) -> Review | None:
     if body is None:
         return None
     return Review(author=author, rating=rating, body=body)
+
+
+def _parse_price_label(slot: object) -> int | None:
+    """Parse a formatted whole-unit currency label from ``[formatted_str, ...]``."""
+    if not isinstance(slot, list) or not slot or not isinstance(slot[0], str):
+        return None
+    match = _PRICE_LABEL_RE.match(slot[0])
+    if match is None:
+        return None
+    sep = match.group("sep")
+    digits = match.group(1).replace(sep, "") if sep else match.group(1)
+    amount = int(digits)
+    return amount if 0 < amount <= _TOTAL_PRICE_MAX else None
+
+
+def _parse_summary_offer(
+    item: object, currency: str, reference: date | None
+) -> SummaryOffer | None:
+    if not isinstance(item, list):
+        return None
+    provider = pluck(item, 0, 0)
+    if not isinstance(provider, str) or not provider:
+        return None
+    price = _parse_price_label(pluck(item, 12, 4))
+    if price is None:
+        return None
+    return SummaryOffer(
+        provider=provider,
+        price=price,
+        currency=currency,
+        total_price=_parse_price_label(pluck(item, 12, 5)),
+        is_official=pluck(item, 0, 5) is True,
+        cancellation=cancellation_from_slot(pluck(item, 12, 12, 1), reference),
+        booking_url=google_url(pluck(item, 0, 2)),
+    )
+
+
+def _summary_offers(
+    entry: list[Any], currency: str, reference: date | None
+) -> tuple[SummaryOffer, ...]:
+    """Extract property-level organic providers from ``[6][2][21]``, sorted cheapest first."""
+    providers = pluck(entry, 6, 2, 21)
+    if not isinstance(providers, list):
+        return ()
+    offers = [
+        offer
+        for item in providers
+        if (offer := _parse_summary_offer(item, currency, reference)) is not None
+    ]
+    offers.sort(key=lambda o: (o.price, o.provider))
+    return tuple(offers)

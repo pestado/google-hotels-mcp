@@ -9,7 +9,7 @@ import pytest
 from ghotels.errors import ProtocolError
 from ghotels.models.detail import CancellationKind
 from ghotels.parsing import parse_detail_response
-from ghotels.parsing.detail import _parse_numeric_string
+from ghotels.parsing.detail import _parse_price_label
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
@@ -248,24 +248,26 @@ class TestRoomsAndPriceFloor:
 
 class TestSummaryOffersAndHelpers:
     @pytest.mark.parametrize(
-        ("raw", "expected"),
+        ("slot", "expected"),
         [
-            ("US$940", 940),
-            ("US$1,146", 1146),
-            ("$94.99", 95),
-            ("€1.146", 1146),
-            ("1.146 €", 1146),
-            ("€94,50", 94),
-            ("€1.146,60", 1147),
-            ("1 146 €", 1146),
-            ("£1,200,000", 1200000),
-            ("free", None),
-            ("12.3456", None),
-            ("10-20", None),
+            (["US$940"], 940),
+            (["US$1,146"], 1146),
+            (["€1.146"], 1146),
+            (["1.146 €"], 1146),
+            (["1 146 €"], 1146),
+            (["£1,200,000"], 1200000),
+            (["¥12800"], 12800),
+            (["$0"], None),
+            (["free"], None),
+            (["12.3456"], None),
+            (["1,234.567"], None),
+            (["10-20"], None),
+            ([], None),
+            (None, None),
         ],
     )
-    def test_parse_numeric_string_locales(self, raw, expected):
-        assert _parse_numeric_string(raw) == expected
+    def test_parse_price_label(self, slot, expected):
+        assert _parse_price_label(slot) == expected
 
     def test_parses_organic_providers_and_rate_helpers(self):
         entry = make_detail_entry()
