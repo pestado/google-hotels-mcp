@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date  # noqa: TC003 - pydantic needs the runtime type
 from enum import Enum
+from typing import Final
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -18,6 +19,11 @@ class CancellationKind(str, Enum):
     PARTIAL_REFUND = "partial_refund"
     NON_REFUNDABLE = "non_refundable"
     UNKNOWN = "unknown"
+
+
+REFUNDABLE_CANCELLATION_KINDS: Final = frozenset(
+    {CancellationKind.FREE, CancellationKind.FREE_UNTIL}
+)
 
 
 class Cancellation(BaseModel):
@@ -119,17 +125,22 @@ class HotelDetail(Hotel):
     @property
     def cheapest_rate(self) -> Rate | None:
         """Lowest-priced rate across all rooms, or ``None`` if unpriced."""
-        rates = [rate for room in self.rooms for rate in room.rates]
-        return min(rates, key=lambda r: r.price) if rates else None
+        return min(
+            (rate for room in self.rooms for rate in room.rates),
+            key=lambda r: r.price,
+            default=None,
+        )
 
     @property
     def cheapest_refundable_rate(self) -> Rate | None:
         """Lowest-priced free-cancellation rate across all rooms, or ``None``."""
-        refundable = (CancellationKind.FREE, CancellationKind.FREE_UNTIL)
-        rates = [
-            rate
-            for room in self.rooms
-            for rate in room.rates
-            if rate.cancellation.kind in refundable
-        ]
-        return min(rates, key=lambda r: r.price) if rates else None
+        return min(
+            (
+                rate
+                for room in self.rooms
+                for rate in room.rates
+                if rate.cancellation.kind in REFUNDABLE_CANCELLATION_KINDS
+            ),
+            key=lambda r: r.price,
+            default=None,
+        )

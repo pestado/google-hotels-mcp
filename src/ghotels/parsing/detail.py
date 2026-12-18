@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import html
 import re
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from ghotels.errors import ProtocolError
@@ -57,6 +58,21 @@ _PRICE_MAX: Final = 100_000
 _TOTAL_PRICE_MAX: Final = 10_000_000
 
 
+@dataclass(frozen=True)
+class _RoomOffer:
+    room_name: str
+    rate: Rate
+    max_occupancy: int | None
+
+
+@dataclass(frozen=True)
+class _RatePlanKey:
+    room_name: str
+    provider: str
+    cancellation_kind: CancellationKind
+    breakfast_included: bool
+
+
 def parse_detail_response(
     inner: Any,  # noqa: ANN401 - decoded JSON
     *,
@@ -64,11 +80,6 @@ def parse_detail_response(
     reference: date | None = None,
 ) -> HotelDetail:
     """Parse a single-hotel detail payload.
-
-    Detail responses omit the list-view price pair that normally carries the
-    currency, so ``requested_currency`` labels rates with the currency the
-    request asked for. ``reference`` (the stay's check-in date) anchors
-    yearless cancellation deadlines — see :mod:`ghotels.parsing.cancellation`.
 
     Raises:
         ProtocolError: the payload contains no parseable hotel entry.
@@ -114,25 +125,28 @@ def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Roo
     if not isinstance(providers, list):
         return ()
 
-    best_by_plan: dict[tuple[str, str, CancellationKind, bool], Rate] = {}
+    best_by_plan: dict[_RatePlanKey, Rate] = {}
     occupancy_by_room: dict[str, int] = {}
 
     for provider_entry in providers:
-        for room_name, rate, occupancy in _iter_provider_offers(
-            provider_entry, currency, reference
-        ):
-            key = (room_name, rate.provider, rate.cancellation.kind, rate.breakfast_included)
+        for offer in _iter_provider_offers(provider_entry, currency, reference):
+            key = _RatePlanKey(
+                room_name=offer.room_name,
+                provider=offer.rate.provider,
+                cancellation_kind=offer.rate.cancellation.kind,
+                breakfast_included=offer.rate.breakfast_included,
+            )
             existing = best_by_plan.get(key)
-            if existing is None or rate.price < existing.price:
-                best_by_plan[key] = rate
-            if occupancy is not None:
-                prev = occupancy_by_room.get(room_name)
-                if prev is None or occupancy > prev:
-                    occupancy_by_room[room_name] = occupancy
+            if existing is None or offer.rate.price < existing.price:
+                best_by_plan[key] = offer.rate
+            if offer.max_occupancy is not None:
+                prev = occupancy_by_room.get(offer.room_name)
+                if prev is None or offer.max_occupancy > prev:
+                    occupancy_by_room[offer.room_name] = offer.max_occupancy
 
     rates_by_room: dict[str, list[Rate]] = {}
-    for (room_name, *_), rate in best_by_plan.items():
-        rates_by_room.setdefault(room_name, []).append(rate)
+    for plan_key, rate in best_by_plan.items():
+        rates_by_room.setdefault(plan_key.room_name, []).append(rate)
 
     rooms = [
         Room(
@@ -146,11 +160,38 @@ def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Roo
     return tuple(rooms)
 
 
+def _parse_rate_offer(
+    raw: object,
+    *,
+    provider: str,
+    room_name: str,
+    currency: str,
+    reference: date | None,
+) -> _RoomOffer | None:
+    per_night = positive_int(pluck(raw, 4, 4), ceiling=_PRICE_MAX)
+    if per_night is None:
+        return None
+    rate = Rate(
+        provider=provider,
+        price=per_night,
+        currency=currency,
+        total_price=positive_int(pluck(raw, 5, 4), ceiling=_TOTAL_PRICE_MAX),
+        cancellation=cancellation_from_slot(pluck(raw, 2), reference),
+        breakfast_included=pluck(raw, 7) is True,
+        booking_url=google_url(pluck(raw, 0)),
+    )
+    return _RoomOffer(
+        room_name=room_name,
+        rate=rate,
+        max_occupancy=positive_int(pluck(raw, 1, 0)),
+    )
+
+
 def _iter_provider_offers(
     entry: object,
     currency: str,
     reference: date | None,
-) -> Iterator[tuple[str, Rate, int | None]]:
+) -> Iterator[_RoomOffer]:
     if not isinstance(entry, list) or not entry:
         return
     provider = pluck(entry, 0, 0)
@@ -166,23 +207,16 @@ def _iter_provider_offers(
         rates = pluck(room_block, 2)
         if not isinstance(rates, list):
             continue
-        for rate in rates:
-            per_night = positive_int(pluck(rate, 4, 4), ceiling=_PRICE_MAX)
-            if per_night is None:
-                continue
-            yield (
-                room_name,
-                Rate(
-                    provider=provider,
-                    price=per_night,
-                    currency=currency,
-                    total_price=positive_int(pluck(rate, 5, 4), ceiling=_TOTAL_PRICE_MAX),
-                    cancellation=cancellation_from_slot(pluck(rate, 2), reference),
-                    breakfast_included=pluck(rate, 7) is True,
-                    booking_url=google_url(pluck(rate, 0)),
-                ),
-                positive_int(pluck(rate, 1, 0)),
+        for raw_rate in rates:
+            offer = _parse_rate_offer(
+                raw_rate,
+                provider=provider,
+                room_name=room_name,
+                currency=currency,
+                reference=reference,
             )
+            if offer is not None:
+                yield offer
 
 
 def _rooms_block(entry: list[Any]) -> list[Any] | None:
@@ -190,6 +224,28 @@ def _rooms_block(entry: list[Any]) -> list[Any] | None:
     for candidate in entry[1:]:
         if isinstance(candidate, list) and isinstance(pluck(candidate, 0, 0), str):
             return candidate
+    return None
+
+
+def _parse_mixed_separators(token: str) -> int | None:
+    dec = "," if token.rfind(",") > token.rfind(".") else "."
+    thou = "." if dec == "," else ","
+    whole, frac = token.rsplit(dec, 1)
+    if thou in frac or not all(len(p) == _THOUSANDS_GROUP_LEN for p in whole.split(thou)[1:]):
+        return None
+    return round(float(f"{whole.replace(thou, '')}.{frac}"))
+
+
+def _parse_single_separator(token: str, sep: str) -> int | None:
+    parts = token.split(sep)
+    if len(parts) > 2:  # noqa: PLR2004 - multiple thousands groups
+        return (
+            int("".join(parts)) if all(len(p) == _THOUSANDS_GROUP_LEN for p in parts[1:]) else None
+        )
+    if len(parts[1]) == _THOUSANDS_GROUP_LEN and len(parts[0]) <= _THOUSANDS_GROUP_LEN:
+        return int(parts[0] + parts[1])
+    if len(parts[1]) in (1, 2):
+        return round(float(f"{parts[0]}.{parts[1]}"))
     return None
 
 
@@ -201,28 +257,12 @@ def _parse_numeric_string(text: str) -> int | None:
     token = re.sub(r"[\s\u00a0\u202f]+", "", tokens[0])
     has_comma, has_dot = "," in token, "." in token
     if has_comma and has_dot:
-        dec = "," if token.rfind(",") > token.rfind(".") else "."
-        thou = "." if dec == "," else ","
-        whole, frac = token.rsplit(dec, 1)
-        if thou in frac or not all(len(p) == _THOUSANDS_GROUP_LEN for p in whole.split(thou)[1:]):
-            return None
-        amount = round(float(f"{whole.replace(thou, '')}.{frac}"))
+        amount = _parse_mixed_separators(token)
     elif has_comma or has_dot:
-        sep = "," if has_comma else "."
-        parts = token.split(sep)
-        if len(parts) > 2:  # noqa: PLR2004 - multiple thousands groups
-            if not all(len(p) == _THOUSANDS_GROUP_LEN for p in parts[1:]):
-                return None
-            amount = int("".join(parts))
-        elif len(parts[1]) == _THOUSANDS_GROUP_LEN and len(parts[0]) <= _THOUSANDS_GROUP_LEN:
-            amount = int(parts[0] + parts[1])
-        elif len(parts[1]) in (1, 2):
-            amount = round(float(f"{parts[0]}.{parts[1]}"))
-        else:
-            return None
+        amount = _parse_single_separator(token, "," if has_comma else ".")
     else:
         amount = int(token)
-    return amount if amount > 0 else None
+    return amount if amount is not None and amount > 0 else None
 
 
 def _parse_display_price(slot: object) -> int | None:
@@ -235,6 +275,28 @@ def _parse_display_price(slot: object) -> int | None:
     return _parse_numeric_string(slot[0]) if isinstance(slot[0], str) else None
 
 
+def _parse_summary_offer(
+    item: object, currency: str, reference: date | None
+) -> SummaryOffer | None:
+    if not isinstance(item, list):
+        return None
+    provider = pluck(item, 0, 0)
+    if not isinstance(provider, str) or not provider:
+        return None
+    price = _parse_display_price(pluck(item, 12, 4))
+    if price is None:
+        return None
+    return SummaryOffer(
+        provider=provider,
+        price=price,
+        currency=currency,
+        total_price=_parse_display_price(pluck(item, 12, 5)),
+        is_official=pluck(item, 0, 5) is True,
+        cancellation=cancellation_from_slot(pluck(item, 12, 12, 1), reference),
+        booking_url=google_url(pluck(item, 0, 2)),
+    )
+
+
 def _summary_offers(
     entry: list[Any], currency: str, reference: date | None
 ) -> tuple[SummaryOffer, ...]:
@@ -242,38 +304,17 @@ def _summary_offers(
     providers = pluck(entry, 6, 2, 21)
     if not isinstance(providers, list):
         return ()
-    offers: list[SummaryOffer] = []
-    for item in providers:
-        if not isinstance(item, list):
-            continue
-        provider = pluck(item, 0, 0)
-        if not isinstance(provider, str) or not provider:
-            continue
-        price = _parse_display_price(pluck(item, 12, 4))
-        if price is None:
-            continue
-        offers.append(
-            SummaryOffer(
-                provider=provider,
-                price=price,
-                currency=currency,
-                total_price=_parse_display_price(pluck(item, 12, 5)),
-                is_official=pluck(item, 0, 5) is True,
-                cancellation=cancellation_from_slot(pluck(item, 12, 12, 1), reference),
-                booking_url=google_url(pluck(item, 0, 2)),
-            )
-        )
+    offers = [
+        offer
+        for item in providers
+        if (offer := _parse_summary_offer(item, currency, reference)) is not None
+    ]
     offers.sort(key=lambda o: (o.price, o.provider))
     return tuple(offers)
 
 
 def _amenity_labels(entry: list[Any]) -> tuple[str, ...]:
-    """Read the grouped label records at [10][0].
-
-    Only the documented record positions are read — sibling branches carry
-    search snippets and nearby business names that a naive string sweep
-    would misreport as amenities.
-    """
+    """Read the grouped label records at [10][0]."""
     groups = pluck(entry, 10, 0)
     if not isinstance(groups, list):
         return ()
@@ -316,11 +357,7 @@ def _flatten(node: object) -> Iterator[object]:
 
 
 def _segmented_body(node: object) -> str | None:
-    """Join a ``[[text, highlighted], ...]`` segment list into one string.
-
-    This is the shape live responses use for sampled review text; the
-    boolean marks Google's keyword highlighting.
-    """
+    """Join a ``[[text, highlighted], ...]`` segment list into one string."""
     if not isinstance(node, list) or not node:
         return None
     segments: list[str] = []
@@ -337,12 +374,7 @@ def _segmented_body(node: object) -> str | None:
 
 
 def _review(entry: object) -> Review | None:
-    """Extract one sampled review.
-
-    The live shape is ``[segmented_body, [avatar...], author]``; older
-    captures carry a flat mix of scalars, so a heuristic sweep backs up the
-    structured read.
-    """
+    """Extract one sampled review."""
     if not isinstance(entry, list):
         return None
     body = _segmented_body(pluck(entry, 0))

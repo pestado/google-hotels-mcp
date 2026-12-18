@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
-from ghotels.models.detail import CancellationKind, HotelDetail, Room
+from ghotels.models.detail import REFUNDABLE_CANCELLATION_KINDS, HotelDetail, Room
 
 if TYPE_CHECKING:
     from ghotels.api import EnrichedHotel
@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 
 _COMPACT_MAX_NEARBY: Final = 5
 _COMPACT_MAX_SUMMARY_OFFERS: Final = 5
-_REFUNDABLE_KINDS: Final = frozenset({CancellationKind.FREE, CancellationKind.FREE_UNTIL})
 
 
 @dataclass(frozen=True)
@@ -54,7 +53,7 @@ def _filter_rooms(
     for room in rooms:
         rates = room.rates
         if refundable_only:
-            rates = tuple(r for r in rates if r.cancellation.kind in _REFUNDABLE_KINDS)
+            rates = tuple(r for r in rates if r.cancellation.kind in REFUNDABLE_CANCELLATION_KINDS)
             if not rates:
                 continue
         if max_rates_per_room is not None:
