@@ -173,25 +173,12 @@ for list-view results and detail responses is documented alongside the
 parsers in `src/ghotels/parsing/` (see that package's docstrings), with
 captured fixtures under `tests/fixtures/`.
 
-### Detail-mode pricing & room-block caveats
-
-- **Featured vs. organic providers**: `entry[6][2][2]` carries the featured
-  providers that include per-room blocks (`room[0]` title, `room[2]` rates with
-  `rate[0]` deeplink, `rate[1][0]` max occupancy, `rate[2]` cancellation,
-  `rate[4][4]` per-night price, `rate[5][4]` total-stay price, `rate[7]`
-  breakfast flag). Cheaper organic providers live in `entry[6][2][21]` as
-  summary-only records without room blocks, which explains why the search
-  headline price (`entry[6][2][1]`) can be lower than the cheapest featured
-  room offer in `entry[6][2][2]`.
-- **Taxes and fees**: rate plans carry no explicit boolean flag indicating
-  whether taxes and fees are included. Whether `rate[4]` / `rate[5]` include
-  taxes depends on the request's geographic/locale context (for example,
-  GB/EU captures include taxes in the displayed total, whereas US captures
-  typically display pre-tax nightly rates). `Rate.includes_taxes_and_fees`
-  therefore remains `False` rather than guessing.
-- **Bathroom privacy / bed counts**: Google Hotels does not expose a separate
-  structured field for en-suite vs. shared bathrooms; those details only appear
-  when the OTA includes them in the `room[0]` room title string.
+Detail-mode notes:
+- `entry[6][2][2]` holds featured providers with room blocks; `entry[6][2][21]`
+  holds summary-only organic providers (often the source of lower headline prices
+  at `entry[6][2][1]`).
+- Rate plans carry no tax-inclusion boolean (inclusion depends on request geo),
+  and bathroom privacy is not a structured field (only present if in `room[0]`).
 
 ## Operational notes
 

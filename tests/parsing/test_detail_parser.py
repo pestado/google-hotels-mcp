@@ -39,14 +39,12 @@ class TestGolden:
 
         rooms = golden["rooms"]
         assert len(rooms) == 26
-        assert all(room["name"] != "Standard Room" for room in rooms)
         assert rooms[0]["name"] == "King Room with River View"
         assert rooms[0]["max_occupancy"] == 3
         assert rooms[0]["rates"][0]["provider"] == "Booking.com"
         assert rooms[0]["rates"][0]["price"] == 1084
         assert rooms[0]["rates"][0]["total_price"] == 3252
 
-        # Rooms are sorted by their cheapest rate; rates within each room are sorted cheapest first.
         room_min_prices = [room["rates"][0]["price"] for room in rooms]
         assert room_min_prices == sorted(room_min_prices)
         for room in rooms:
@@ -72,14 +70,26 @@ def make_detail_entry():
     entry[11] = ["A lovely test property."]
     entry[20] = "ChkI-detail"
     provider = [
-        ["Booking.com", None, "/aclk?deeplink"],
+        ["Booking.com", 184, "/aclk?provider"],
         [
             [
                 "King Room",
                 None,
                 [
-                    [None, None, [True, "Sep 8", "11:59 PM"], None, [None, None, None, None, 180]],
-                    [None, None, [False], None, [None, None, None, None, 150]],
+                    [
+                        "/aclk?rate-180",
+                        [2],
+                        [True, "Sep 8", "11:59 PM"],
+                        None,
+                        [None, None, None, None, 180],
+                    ],
+                    [
+                        "/aclk?deeplink",
+                        [2],
+                        [False],
+                        None,
+                        [None, None, None, None, 150],
+                    ],
                 ],
             ],
         ],
@@ -122,11 +132,10 @@ class TestSyntheticDetail:
 
 class TestRoomsAndPriceFloor:
     def test_sub_20_hostel_rates_and_room_details_preserved(self):
-        """Dedicated rate slots accept sub-20 nightly rates and extract metadata."""
         entry = make_detail_entry()
         providers = [
             [
-                ["Booking.com", None, "/aclk?provider-booking"],
+                ["Booking.com", 184, "/aclk?provider-booking"],
                 [
                     [
                         "Bed in 6-Bed Mixed Dormitory (Shared Bathroom)",
@@ -142,7 +151,6 @@ class TestRoomsAndPriceFloor:
                                 None,
                                 True,
                             ],
-                            # Non-price/invalid values (0, bool) must be ignored.
                             [None, [1], [False], None, [None, None, None, None, 0]],
                             [None, [1], [False], None, [None, None, None, None, True]],
                         ],
@@ -166,7 +174,7 @@ class TestRoomsAndPriceFloor:
                 ],
             ],
             [
-                ["Hostelworld", None, "/aclk?provider-hw"],
+                ["Hostelworld", 99, "/aclk?provider-hw"],
                 [
                     [
                         "Bed in 6-Bed Mixed Dormitory (Shared Bathroom)",
@@ -208,24 +216,27 @@ class TestRoomsAndPriceFloor:
         assert private.max_occupancy == 2
         assert private.rates[0].price == 65
         assert private.rates[0].total_price == 130
-        assert private.rates[0].booking_url == "https://www.google.com/aclk?provider-booking"
+        assert private.rates[0].booking_url is None
 
-    def test_header_fallback_uses_standard_room_and_keeps_guard(self):
-        """Providers without room blocks fall back to Standard Room with >=20 guard."""
+    def test_missing_room_blocks_or_blank_room_names_skipped(self):
         entry = make_detail_entry()
         providers = [
-            [["SummaryOTA", 5, "/aclk?summary", 95]],
-            [["FlagOnlyOTA", 5, "/aclk?flag-only"]],
+            [["Booking.com", 184, "/aclk?header-only"]],
+            [
+                ["Expedia", 89, "/aclk?expedia"],
+                [
+                    [
+                        "   ",
+                        None,
+                        [["/aclk?blank", [2], [False], None, [None, None, None, None, 95]]],
+                    ]
+                ],
+            ],
         ]
         entry[6] = [None, None, [None, None, providers]]
 
         detail = parse_detail_response([entry], reference=REFERENCE)
-        (room,) = detail.rooms
-        assert room.name == "Standard Room"
-        (rate,) = room.rates
-        assert rate.provider == "SummaryOTA"
-        assert rate.price == 95
-        assert rate.total_price is None
+        assert detail.rooms == ()
 
 
 class TestAmenityLabels:
