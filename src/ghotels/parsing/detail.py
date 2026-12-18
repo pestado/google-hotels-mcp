@@ -27,8 +27,8 @@ import re
 from typing import TYPE_CHECKING, Any, Final
 
 from ghotels.errors import ProtocolError
-from ghotels.models.detail import HotelDetail, Rate, Review, Room
-from ghotels.parsing._pluck import pluck
+from ghotels.models.detail import CancellationKind, HotelDetail, Rate, Review, Room
+from ghotels.parsing._pluck import google_url, pluck, positive_int
 from ghotels.parsing.cancellation import cancellation_from_slot
 from ghotels.parsing.entry import find_hotel_entries, parse_hotel_entry
 
@@ -43,7 +43,6 @@ _MIN_REVIEW_BODY_LEN: Final = 40
 _MAX_AUTHOR_LEN: Final = 40
 _MAX_RATING: Final = 5
 
-_PRICE_MIN: Final = 1
 _PRICE_MAX: Final = 100_000
 _TOTAL_PRICE_MAX: Final = 10_000_000
 
@@ -92,44 +91,30 @@ def _string_slot(entry: list[Any], *path: int) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def _booking_url(deeplink: object) -> str | None:
-    if isinstance(deeplink, str) and deeplink.startswith("/"):
-        return f"https://www.google.com{deeplink}"
-    return None
-
-
-def _positive_int(value: object, *, ceiling: int | None = None) -> int | None:
-    if not isinstance(value, int) or isinstance(value, bool) or value < _PRICE_MIN:
-        return None
-    if ceiling is not None and value > ceiling:
-        return None
-    return value
-
-
 def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Room, ...]:
-    """Group cheapest per-provider offers by OTA room name, sorted cheapest first."""
+    """Group cheapest distinct rate plans per (room, provider, cancellation, breakfast)."""
     providers = pluck(entry, 6, 2, 2)
     if not isinstance(providers, list):
         return ()
 
-    best_by_room_provider: dict[tuple[str, str], Rate] = {}
+    best_by_plan: dict[tuple[str, str, CancellationKind, bool], Rate] = {}
     occupancy_by_room: dict[str, int] = {}
 
     for provider_entry in providers:
         for room_name, rate, occupancy in _iter_provider_offers(
             provider_entry, currency, reference
         ):
-            key = (room_name, rate.provider)
-            existing = best_by_room_provider.get(key)
+            key = (room_name, rate.provider, rate.cancellation.kind, rate.breakfast_included)
+            existing = best_by_plan.get(key)
             if existing is None or rate.price < existing.price:
-                best_by_room_provider[key] = rate
+                best_by_plan[key] = rate
             if occupancy is not None:
                 prev = occupancy_by_room.get(room_name)
                 if prev is None or occupancy > prev:
                     occupancy_by_room[room_name] = occupancy
 
     rates_by_room: dict[str, list[Rate]] = {}
-    for (room_name, _), rate in best_by_room_provider.items():
+    for (room_name, *_), rate in best_by_plan.items():
         rates_by_room.setdefault(room_name, []).append(rate)
 
     rooms = [
@@ -165,7 +150,7 @@ def _iter_provider_offers(
         if not isinstance(rates, list):
             continue
         for rate in rates:
-            per_night = _positive_int(pluck(rate, 4, 4), ceiling=_PRICE_MAX)
+            per_night = positive_int(pluck(rate, 4, 4), ceiling=_PRICE_MAX)
             if per_night is None:
                 continue
             yield (
@@ -174,12 +159,12 @@ def _iter_provider_offers(
                     provider=provider,
                     price=per_night,
                     currency=currency,
-                    total_price=_positive_int(pluck(rate, 5, 4), ceiling=_TOTAL_PRICE_MAX),
+                    total_price=positive_int(pluck(rate, 5, 4), ceiling=_TOTAL_PRICE_MAX),
                     cancellation=cancellation_from_slot(pluck(rate, 2), reference),
                     breakfast_included=pluck(rate, 7) is True,
-                    booking_url=_booking_url(pluck(rate, 0)),
+                    booking_url=google_url(pluck(rate, 0)),
                 ),
-                _positive_int(pluck(rate, 1, 0)),
+                positive_int(pluck(rate, 1, 0)),
             )
 
 

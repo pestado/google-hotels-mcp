@@ -30,8 +30,11 @@ class TestGolden:
         assert all(h["name"] for h in golden)
         assert all(h["entity_key"] for h in golden)
         priced = [h for h in golden if h["price"]]
-        assert len(priced) >= 15
+        assert len(priced) == 19
         assert all(h["price"]["currency"] == "USD" for h in priced)
+        assert all(h["price"]["total_amount"] > h["price"]["amount"] for h in priced)
+        bowery = next(h for h in golden if h["name"] == "The Bowery Hotel")
+        assert bowery["price"] is None
 
 
 def make_entry(name="Test Hotel", *, entity_key="ChkI-abc", fid="0x1:0x2", stars=4):
@@ -94,22 +97,38 @@ class TestFieldExtraction:
 
     def test_price_requires_currency(self):
         entry = make_entry()
-        entry[6] = [None, [[250, 0], None, None, None, None]]
+        entry[6] = [None, [None, None, None, None, None], [None, [None, None, None, None, 240]]]
         (hotel,) = parse_search_response([entry])
         assert hotel.price is None
 
-    def test_display_price_wins_over_pair(self):
+    def test_anchor_pair_without_display_price_returns_none(self):
         entry = make_entry()
         entry[6] = [
             None,
-            [[250, 0], None, None, "USD", [[2026, 9, 10], [2026, 9, 13]]],
-            [None, [None, None, None, None, 240]],
+            [[350, 0], None, None, "USD", [[2026, 9, 10], [2026, 9, 13]]],
+            [None, None],
+        ]
+        (hotel,) = parse_search_response([entry])
+        assert hotel.price is None
+
+    def test_display_price_and_breakdown_extracted_without_anchor_pair(self):
+        entry = make_entry()
+        breakdown_block = [None] * 45
+        breakdown_block[1] = [None, None, None, None, 240]
+        breakdown_block[44] = [600.0, 90.4, 29.6, 720.0]
+        entry[6] = [
+            None,
+            [None, None, None, "USD", [[2026, 9, 10], [2026, 9, 13]]],
+            breakdown_block,
         ]
         (hotel,) = parse_search_response([entry])
         assert hotel.price is not None
         assert hotel.price.amount == 240
         assert hotel.price.currency == "USD"
+        assert hotel.price.total_amount == 720
+        assert hotel.price.taxes_and_fees == 120
         assert hotel.price.check_in.isoformat() == "2026-09-10"
+        assert hotel.price.check_out.isoformat() == "2026-09-13"
 
 
 class TestKgmidExtraction:

@@ -175,10 +175,9 @@ captured fixtures under `tests/fixtures/`.
 
 Detail-mode notes:
 - `entry[6][2][2]` holds featured providers with room blocks; `entry[6][2][21]`
-  holds summary-only organic providers (often the source of lower headline prices
-  at `entry[6][2][1]`).
-- Rate plans carry no tax-inclusion boolean (inclusion depends on request geo),
-  and bathroom privacy is not a structured field (only present if in `room[0]`).
+  holds summary-only organic providers (often the source of lower headline prices).
+- Rate plans carry no tax-inclusion boolean, and bathroom privacy is only present
+  when included in `room[0]`.
 
 ## Operational notes
 
