@@ -43,10 +43,17 @@ def tool_payload(result):
 class TestSurface:
     async def test_three_tools_two_prompts_one_resource(self):
         async with Client(mcp) as client:
-            tools = {t.name for t in await client.list_tools()}
+            tools = await client.list_tools()
             prompts = {p.name for p in await client.list_prompts()}
             resources = [str(r.uri) for r in await client.list_resources()]
-        assert tools == {"search_hotels", "get_hotel_details", "search_hotels_with_details"}
+        assert {t.name for t in tools} == {
+            "search_hotels",
+            "get_hotel_details",
+            "search_hotels_with_details",
+        }
+        for tool in tools:
+            props = tool.input_schema.get("properties", {})
+            assert all(prop.get("description") for prop in props.values()), tool.name
         assert prompts == {"choosing-a-tool", "compare-hotels-in-city"}
         assert resources == ["resource://google-hotels-mcp/configuration"]
 
@@ -125,6 +132,25 @@ class TestGetHotelDetails:
         (record,) = envelope["results"]
         assert record["rooms"][0]["rates"][0]["currency"] == "USD"
 
+    async def test_compact_and_room_rate_caps(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "get_hotel_details",
+                {
+                    "entity_key": "ChkX",
+                    **DATE_ARGS,
+                    "free_cancellation_only": True,
+                    "max_rooms": 2,
+                    "max_rates_per_room": 1,
+                    "compact": True,
+                },
+            )
+        (record,) = tool_payload(result)["results"]
+        assert record["image_urls"] == []
+        assert len(record["summary_offers"]) == 5
+        assert len(record["rooms"]) == 2
+        assert all(len(r["rates"]) == 1 for r in record["rooms"])
+
     async def test_bad_date_is_error_envelope(self):
         async with Client(mcp) as client:
             result = await client.call_tool(
@@ -148,6 +174,28 @@ class TestSearchWithDetails:
         assert envelope["kind"] == "enrich"
         assert envelope["count"] == 2
         assert all(item["ok"] and item["detail"] for item in envelope["results"])
+
+    async def test_enrich_compact_nulls_duplicate_hotel_with_stable_keys(self):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "search_hotels_with_details",
+                {
+                    "query": "new york hotels",
+                    **DATE_ARGS,
+                    "max_hotels": 2,
+                    "max_rooms": 2,
+                    "max_rates_per_room": 1,
+                    "compact": True,
+                },
+            )
+        envelope = tool_payload(result)
+        assert envelope["ok"] is True
+        for item in envelope["results"]:
+            assert set(item.keys()) == {"ok", "hotel", "detail", "error", "retryable"}
+            assert item["hotel"] is None
+            assert item["detail"]["image_urls"] == []
+            assert len(item["detail"]["rooms"]) == 2
+            assert len(item["detail"]["summary_offers"]) == 5
 
 
 class TestPrompts:

@@ -26,11 +26,13 @@ def dump_model(model: BaseModel) -> dict[str, Any]:
     return data
 
 
-def dump_enriched(item: EnrichedHotel) -> dict[str, Any]:
-    """JSON-safe dict for one enrichment outcome."""
+def dump_enriched(item: EnrichedHotel, *, omit_duplicate_hotel: bool = False) -> dict[str, Any]:
+    """JSON-safe dict for one enrichment outcome (always emits the same 5 keys)."""
     return {
         "ok": item.ok,
-        "hotel": dump_model(item.hotel),
+        "hotel": None
+        if (omit_duplicate_hotel and item.detail is not None)
+        else dump_model(item.hotel),
         "detail": dump_model(item.detail) if item.detail else None,
         "error": item.error,
         "retryable": item.retryable,
