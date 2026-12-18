@@ -133,3 +133,10 @@ def test_detail_payload_carries_guests_in_party_block():
     assert party_block == [[[3], [3], [3], [2, 12]], 1]
     child_count = payload[1][2][1][5]
     assert child_count == [None, 1]
+
+
+def test_detail_payload_strips_entity_key_whitespace():
+    dates = StayDates(check_in=date(2026, 7, 22), check_out=date(2026, 7, 26))
+    clean = build_detail_payload("ChkI-example-entity-key", dates=dates)
+    padded = build_detail_payload("  ChkI-example-entity-key  ", dates=dates)
+    assert padded == clean

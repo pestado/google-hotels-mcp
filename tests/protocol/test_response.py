@@ -62,3 +62,10 @@ class TestDecodeEnvelope:
         frame = ["wrb.fr", RPC_ID, json.dumps(payload), None, "1"]
         raw = ")]}'\n\n[not-json![\n" + json.dumps([frame])
         assert decode_envelope(raw, RPC_ID) == payload
+
+    def test_corrupt_inner_json_is_protocol_error(self):
+        frame = ["wrb.fr", RPC_ID, "{not valid json", None, "1"]
+        chunk = json.dumps([frame])
+        raw = f")]}}'\n\n{len(chunk)}\n{chunk}"
+        with pytest.raises(ProtocolError, match="invalid JSON payload"):
+            decode_envelope(raw, RPC_ID)

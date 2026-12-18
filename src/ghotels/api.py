@@ -63,7 +63,7 @@ def _stable_sort(hotels: list[Hotel], sort_by: SortBy) -> list[Hotel]:
             hotels,
             key=lambda h: (
                 h.rating is None or h.rating.score is None,
-                -(h.rating.score if h.rating and h.rating.score else 0.0),
+                -(h.rating.score if h.rating and h.rating.score is not None else 0.0),
             ),
         )
     if sort_by is SortBy.MOST_REVIEWED:
@@ -71,7 +71,7 @@ def _stable_sort(hotels: list[Hotel], sort_by: SortBy) -> list[Hotel]:
             hotels,
             key=lambda h: (
                 h.rating is None or h.rating.review_count is None,
-                -(h.rating.review_count if h.rating and h.rating.review_count else 0),
+                -(h.rating.review_count if h.rating and h.rating.review_count is not None else 0),
             ),
         )
     return hotels
@@ -200,6 +200,7 @@ class GoogleHotels:
 
     def close(self) -> None:
         """Release the HTTP session and stop the background loop."""
+        atexit.unregister(self.close)
         if self._loop.is_closed():
             return
         self._run(self._api.aclose())

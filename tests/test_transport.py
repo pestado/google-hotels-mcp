@@ -99,3 +99,14 @@ class TestTokenBucket:
     async def test_concurrent_acquirers_all_complete(self):
         bucket = TokenBucket(rate=100, capacity=1)
         await asyncio.gather(*(bucket.acquire() for _ in range(10)))
+
+
+def test_token_bucket_rejects_non_positive_rate_or_capacity():
+    with pytest.raises(ValueError, match="rate must be positive"):
+        TokenBucket(rate=0)
+    with pytest.raises(ValueError, match="rate must be positive"):
+        TokenBucket(rate=-1)
+    with pytest.raises(ValueError, match="capacity must be positive"):
+        TokenBucket(rate=1, capacity=0)
+    with pytest.raises(ValueError, match="capacity must be positive"):
+        TokenBucket(rate=1, capacity=-2)

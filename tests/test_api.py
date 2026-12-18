@@ -1,5 +1,6 @@
 """API facade tests over captured fixtures and scripted transports."""
 
+import atexit
 import json
 from datetime import date
 from pathlib import Path
@@ -92,6 +93,16 @@ class TestStableSort:
         hotels = [make_hotel("first", 100), make_hotel("second", 100)]
         assert [h.name for h in _stable_sort(hotels, SortBy.LOWEST_PRICE)] == ["first", "second"]
 
+    def test_zero_rating_and_reviews_sort_before_none(self):
+        by_score = _stable_sort(
+            [make_hotel("none"), make_hotel("zero", score=0.0)], SortBy.HIGHEST_RATING
+        )
+        assert [h.name for h in by_score] == ["zero", "none"]
+        by_reviews = _stable_sort(
+            [make_hotel("none"), make_hotel("zero", reviews=0)], SortBy.MOST_REVIEWED
+        )
+        assert [h.name for h in by_reviews] == ["zero", "none"]
+
 
 class TestAsyncApi:
     async def test_search_parses_and_sorts(self, search_inner):
@@ -159,3 +170,15 @@ class TestSyncFacade:
         api = GoogleHotels(ScriptedTransport(search_inner=search_inner))
         api.close()
         api.close()
+
+    def test_close_unregisters_atexit(self, search_inner, monkeypatch):
+        unregistered = []
+        real_unregister = atexit.unregister
+        monkeypatch.setattr(
+            atexit,
+            "unregister",
+            lambda fn: (unregistered.append(fn), real_unregister(fn)),
+        )
+        api = GoogleHotels(ScriptedTransport(search_inner=search_inner))
+        api.close()
+        assert api.close in unregistered

@@ -4,10 +4,6 @@ A ``batchexecute`` response is an anti-JSON-hijacking prefix (``)]}'``)
 followed by length-delimited JSON chunks. Somewhere in those chunks lives a
 frame tagged ``wrb.fr`` whose third element is the RPC's actual payload,
 double-encoded as a JSON string.
-
-Rather than regex-scanning the raw text, this module walks the chunks with a
-real JSON decoder — escapes, unicode, and nesting are handled by ``json``
-itself.
 """
 
 from __future__ import annotations
@@ -32,7 +28,7 @@ def decode_envelope(raw: str, rpc_id: str) -> Any:  # noqa: ANN401 - payload sha
     Raises:
         TransportError: the body is empty.
         RateLimitedError: Google served an anti-bot / rate-limit page.
-        ProtocolError: no frame for ``rpc_id``, or the frame has no payload.
+        ProtocolError: no frame for ``rpc_id``, or the frame has invalid/empty payload.
     """
     if not raw:
         msg = "empty response body"
@@ -49,7 +45,11 @@ def decode_envelope(raw: str, rpc_id: str) -> Any:  # noqa: ANN401 - payload sha
         if not isinstance(payload, str) or not payload:
             msg = f"frame for {rpc_id} carries a null payload — request likely malformed"
             raise ProtocolError(msg)
-        return json.loads(payload)
+        try:
+            return json.loads(payload)
+        except json.JSONDecodeError as exc:
+            msg = f"frame for {rpc_id} carries invalid JSON payload: {exc}"
+            raise ProtocolError(msg) from exc
 
     msg = f"no {rpc_id} frame in response (head: {raw[:160]!r})"
     raise ProtocolError(msg)
@@ -69,7 +69,7 @@ def _iter_frames(body: str) -> Iterator[list[Any]]:
         yield from _frames_within(value)
 
 
-def _frames_within(value: Any) -> Iterator[list[Any]]:  # noqa: ANN401 - arbitrary decoded JSON
+def _frames_within(value: object) -> Iterator[list[Any]]:
     """Yield ``value`` itself and/or its direct children that are frames."""
     if not isinstance(value, list):
         return
@@ -81,7 +81,7 @@ def _frames_within(value: Any) -> Iterator[list[Any]]:  # noqa: ANN401 - arbitra
             yield item
 
 
-def _is_frame(value: Any) -> bool:  # noqa: ANN401 - arbitrary decoded JSON
+def _is_frame(value: object) -> bool:
     return (
         isinstance(value, list)
         and len(value) >= _FRAME_MIN_LEN

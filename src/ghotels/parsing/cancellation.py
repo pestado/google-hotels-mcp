@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
-from typing import Any, Final
+from typing import Final
 
 from ghotels.models.detail import Cancellation, CancellationKind
 
@@ -94,7 +94,7 @@ def _anchor_to_reference(month: int, day: int, reference: date | None) -> date |
     return candidate
 
 
-def cancellation_from_slot(raw: Any, reference: date | None) -> Cancellation:  # noqa: ANN401 - decoded JSON
+def cancellation_from_slot(raw: object, reference: date | None) -> Cancellation:
     """Interpret a rate's structured cancellation slot."""
     if not isinstance(raw, list) or not raw:
         return Cancellation()

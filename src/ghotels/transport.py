@@ -44,8 +44,15 @@ class TokenBucket:
     """Classic token bucket: ``rate`` tokens/second, bursts up to ``capacity``."""
 
     def __init__(self, rate: float, capacity: float | None = None) -> None:
+        if rate <= 0:
+            msg = f"rate must be positive, got {rate}"
+            raise ValueError(msg)
+        resolved_capacity = capacity if capacity is not None else max(1.0, rate)
+        if resolved_capacity <= 0:
+            msg = f"capacity must be positive, got {resolved_capacity}"
+            raise ValueError(msg)
         self._rate = rate
-        self._capacity = capacity if capacity is not None else max(1.0, rate)
+        self._capacity = resolved_capacity
         self._tokens = self._capacity
         self._stamp = time.monotonic()
         self._lock = asyncio.Lock()

@@ -60,7 +60,8 @@ def build_detail_payload(
     window. ``guests`` affects room pricing and availability; omitting it
     requests the default party of two adults.
     """
-    if not entity_key or not entity_key.strip():
+    cleaned_key = entity_key.strip() if entity_key else ""
+    if not cleaned_key:
         msg = "entity_key must be a non-empty string (take it from a search result)"
         raise MissingEntityKeyError(msg)
     filters = SearchFilters(
@@ -72,7 +73,7 @@ def build_detail_payload(
     return [
         filters.location.query,
         _search_params(filters),
-        _request_meta(entity_key=entity_key),
+        _request_meta(entity_key=cleaned_key),
     ]
 
 
