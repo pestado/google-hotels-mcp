@@ -1,34 +1,35 @@
 """Detail-mode response parsing: one enriched hotel entry.
 
-Detail-only slots (relative to the entry; see ``entry.py`` for the shared
-slots):
+Detail-only slots (relative to the entry; see ``entry.py`` for shared slots):
 
 ======  =====================================================================
 Slot            Content
 ======  =====================================================================
 [2][1][0][0][0]  street address
 [2][2][0]        phone number
-[6][2][2]        provider list (per-OTA offers)
+[6][2][2]        featured provider list (per-OTA room-level offers)
+[6][2][21]       organic provider list (summary-only, no room blocks)
 [7][3]           sampled guest reviews
 [10][0]          grouped amenity label records
 [11][0]          short description
 ======  =====================================================================
 
-Provider entries carry a header row (``[0]`` → name at ``[0][0]``, deeplink
-path at ``[0][2]``) followed by room blocks; each room's rates sit at
-``room[2]`` with the per-night price at ``rate[4][4]`` and the structured
-cancellation tuple at ``rate[2]``.
+Each featured provider carries a header row (``[0][0]`` name) and room blocks
+(``room[0]`` title, ``room[2]`` rate plans): ``rate[0]`` deeplink, ``rate[1][0]``
+max occupancy, ``rate[2]`` cancellation tuple, ``rate[4][4]`` per-night price,
+``rate[5][4]`` total-stay price, ``rate[7]`` breakfast flag.
 """
 
 from __future__ import annotations
 
 import html
 import re
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from ghotels.errors import ProtocolError
-from ghotels.models.detail import Cancellation, HotelDetail, Rate, Review, Room
-from ghotels.parsing._pluck import pluck
+from ghotels.models.detail import CancellationKind, HotelDetail, Rate, Review, Room
+from ghotels.parsing._pluck import google_url, pluck, positive_int
 from ghotels.parsing.cancellation import cancellation_from_slot
 from ghotels.parsing.entry import find_hotel_entries, parse_hotel_entry
 
@@ -43,9 +44,23 @@ _MIN_REVIEW_BODY_LEN: Final = 40
 _MAX_AUTHOR_LEN: Final = 40
 _MAX_RATING: Final = 5
 
-#: Sanity band for "this int looks like a nightly price".
-_PRICE_MIN: Final = 20
 _PRICE_MAX: Final = 100_000
+_TOTAL_PRICE_MAX: Final = 10_000_000
+
+
+@dataclass(frozen=True)
+class _RoomOffer:
+    room_name: str
+    rate: Rate
+    max_occupancy: int | None
+
+
+@dataclass(frozen=True)
+class _RatePlanKey:
+    room_name: str
+    provider: str
+    cancellation_kind: CancellationKind
+    breakfast_included: bool
 
 
 def parse_detail_response(
@@ -55,11 +70,6 @@ def parse_detail_response(
     reference: date | None = None,
 ) -> HotelDetail:
     """Parse a single-hotel detail payload.
-
-    Detail responses omit the list-view price pair that normally carries the
-    currency, so ``requested_currency`` labels rates with the currency the
-    request asked for. ``reference`` (the stay's check-in date) anchors
-    yearless cancellation deadlines — see :mod:`ghotels.parsing.cancellation`.
 
     Raises:
         ProtocolError: the payload contains no parseable hotel entry.
@@ -93,54 +103,103 @@ def _string_slot(entry: list[Any], *path: int) -> str | None:
 
 
 def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Room, ...]:
-    """Build rooms from the provider list.
-
-    Google's provider list is per-OTA, not per-room-type; each provider's
-    cheapest rate becomes one offer under a single synthetic room, sorted
-    cheapest first.
-    """
+    """Group cheapest distinct rate plans per (room, provider, cancellation, breakfast)."""
     providers = pluck(entry, 6, 2, 2)
     if not isinstance(providers, list):
         return ()
-    rates = [
-        rate
-        for provider_entry in providers
-        if (rate := _provider_rate(provider_entry, currency, reference)) is not None
+
+    best_by_plan: dict[_RatePlanKey, Rate] = {}
+    occupancy_by_room: dict[str, int] = {}
+
+    for provider_entry in providers:
+        for offer in _iter_provider_offers(provider_entry, currency, reference):
+            key = _RatePlanKey(
+                room_name=offer.room_name,
+                provider=offer.rate.provider,
+                cancellation_kind=offer.rate.cancellation.kind,
+                breakfast_included=offer.rate.breakfast_included,
+            )
+            existing = best_by_plan.get(key)
+            if existing is None or offer.rate.price < existing.price:
+                best_by_plan[key] = offer.rate
+            if offer.max_occupancy is not None:
+                prev = occupancy_by_room.get(offer.room_name)
+                if prev is None or offer.max_occupancy > prev:
+                    occupancy_by_room[offer.room_name] = offer.max_occupancy
+
+    rates_by_room: dict[str, list[Rate]] = {}
+    for plan_key, rate in best_by_plan.items():
+        rates_by_room.setdefault(plan_key.room_name, []).append(rate)
+
+    rooms = [
+        Room(
+            name=room_name,
+            max_occupancy=occupancy_by_room.get(room_name),
+            rates=tuple(sorted(rates, key=lambda r: (r.price, r.provider))),
+        )
+        for room_name, rates in rates_by_room.items()
     ]
-    if not rates:
-        return ()
-    rates.sort(key=lambda r: r.price)
-    return (Room(name="Standard Room", rates=tuple(rates)),)
+    rooms.sort(key=lambda room: (room.rates[0].price, room.name))
+    return tuple(rooms)
 
 
-def _provider_rate(entry: Any, currency: str, reference: date | None) -> Rate | None:  # noqa: ANN401
-    """Extract one provider's cheapest offer with its own cancellation terms."""
-    if not isinstance(entry, list) or not entry:
+def _parse_rate_offer(
+    raw: object,
+    *,
+    provider: str,
+    room_name: str,
+    currency: str,
+    reference: date | None,
+) -> _RoomOffer | None:
+    per_night = positive_int(pluck(raw, 4, 4), ceiling=_PRICE_MAX)
+    if per_night is None:
         return None
+    rate = Rate(
+        provider=provider,
+        price=per_night,
+        currency=currency,
+        total_price=positive_int(pluck(raw, 5, 4), ceiling=_TOTAL_PRICE_MAX),
+        cancellation=cancellation_from_slot(pluck(raw, 2), reference),
+        breakfast_included=pluck(raw, 7) is True,
+        booking_url=google_url(pluck(raw, 0)),
+    )
+    return _RoomOffer(
+        room_name=room_name,
+        rate=rate,
+        max_occupancy=positive_int(pluck(raw, 1, 0)),
+    )
+
+
+def _iter_provider_offers(
+    entry: object,
+    currency: str,
+    reference: date | None,
+) -> Iterator[_RoomOffer]:
+    if not isinstance(entry, list) or not entry:
+        return
     provider = pluck(entry, 0, 0)
     if not isinstance(provider, str) or not provider:
-        return None
+        return
 
-    deeplink = pluck(entry, 0, 2)
-    booking_url = (
-        f"https://www.google.com{deeplink}"
-        if isinstance(deeplink, str) and deeplink.startswith("/")
-        else None
-    )
-
-    best_price, best_cancellation = _cheapest_room_rate(entry, reference)
-    if best_price is None:
-        best_price = _header_price(pluck(entry, 0))
-        if best_price is None:
-            return None
-
-    return Rate(
-        provider=provider,
-        price=best_price,
-        currency=currency,
-        cancellation=best_cancellation,
-        booking_url=booking_url,
-    )
+    for room_block in _rooms_block(entry) or ():
+        if not isinstance(room_block, list):
+            continue
+        raw_name = pluck(room_block, 0)
+        if not isinstance(raw_name, str) or not (room_name := " ".join(raw_name.split())):
+            continue
+        rates = pluck(room_block, 2)
+        if not isinstance(rates, list):
+            continue
+        for raw_rate in rates:
+            offer = _parse_rate_offer(
+                raw_rate,
+                provider=provider,
+                room_name=room_name,
+                currency=currency,
+                reference=reference,
+            )
+            if offer is not None:
+                yield offer
 
 
 def _rooms_block(entry: list[Any]) -> list[Any] | None:
@@ -151,43 +210,8 @@ def _rooms_block(entry: list[Any]) -> list[Any] | None:
     return None
 
 
-def _cheapest_room_rate(
-    entry: list[Any], reference: date | None
-) -> tuple[int | None, Cancellation]:
-    """Scan a provider's room blocks for the lowest per-night rate."""
-    best_price: int | None = None
-    best_cancellation = Cancellation()
-    for room in _rooms_block(entry) or []:
-        rates = pluck(room, 2, default=[])
-        if not isinstance(rates, list):
-            continue
-        for rate in rates:
-            per_night = pluck(rate, 4, 4)
-            if not isinstance(per_night, int) or not _PRICE_MIN <= per_night <= _PRICE_MAX:
-                continue
-            if best_price is None or per_night < best_price:
-                best_price = per_night
-                best_cancellation = cancellation_from_slot(pluck(rate, 2), reference)
-    return best_price, best_cancellation
-
-
-def _header_price(header: Any) -> int | None:  # noqa: ANN401 - decoded JSON
-    """Fallback: the first price-like integer in the provider header row."""
-    if not isinstance(header, list):
-        return None
-    for element in header:
-        if isinstance(element, int) and _PRICE_MIN <= element <= _PRICE_MAX:
-            return element
-    return None
-
-
 def _amenity_labels(entry: list[Any]) -> tuple[str, ...]:
-    """Read the grouped label records at [10][0].
-
-    Only the documented record positions are read — sibling branches carry
-    search snippets and nearby business names that a naive string sweep
-    would misreport as amenities.
-    """
+    """Read the grouped label records at [10][0]."""
     groups = pluck(entry, 10, 0)
     if not isinstance(groups, list):
         return ()
@@ -230,11 +254,7 @@ def _flatten(node: object) -> Iterator[object]:
 
 
 def _segmented_body(node: object) -> str | None:
-    """Join a ``[[text, highlighted], ...]`` segment list into one string.
-
-    This is the shape live responses use for sampled review text; the
-    boolean marks Google's keyword highlighting.
-    """
+    """Join a ``[[text, highlighted], ...]`` segment list into one string."""
     if not isinstance(node, list) or not node:
         return None
     segments: list[str] = []
@@ -251,12 +271,7 @@ def _segmented_body(node: object) -> str | None:
 
 
 def _review(entry: object) -> Review | None:
-    """Extract one sampled review.
-
-    The live shape is ``[segmented_body, [avatar...], author]``; older
-    captures carry a flat mix of scalars, so a heuristic sweep backs up the
-    structured read.
-    """
+    """Extract one sampled review."""
     if not isinstance(entry, list):
         return None
     body = _segmented_body(pluck(entry, 0))
