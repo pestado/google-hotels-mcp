@@ -43,6 +43,10 @@ class Rate(BaseModel):
     provider: str = Field(description="e.g. 'Booking.com', 'Expedia', 'Direct (Hilton)'.")
     price: int
     currency: str
+    total_price: int | None = Field(
+        default=None,
+        description="Total stay price for the requested dates, when present in the payload.",
+    )
     cancellation: Cancellation = Field(default_factory=Cancellation)
     breakfast_included: bool = False
     includes_taxes_and_fees: bool = False
