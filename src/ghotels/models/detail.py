@@ -50,6 +50,20 @@ class Rate(BaseModel):
     booking_url: str | None = None
 
 
+class SummaryOffer(BaseModel):
+    """Property-level organic offer from Google's free booking links (no room breakdown)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    provider: str
+    price: int
+    currency: str
+    total_price: int | None = None
+    is_official: bool = False
+    cancellation: Cancellation = Field(default_factory=Cancellation)
+    booking_url: str | None = None
+
+
 class Room(BaseModel):
     """One bookable room configuration."""
 
@@ -88,11 +102,34 @@ class HotelDetail(Hotel):
     description: str | None = None
     address: str | None = None
     phone: str | None = None
+    website_url: str | None = None
 
     rooms: tuple[Room, ...] = ()
+    summary_offers: tuple[SummaryOffer, ...] = Field(
+        default=(),
+        description="Property-level organic offers (no room breakdown), sorted cheapest first.",
+    )
     amenity_labels: tuple[str, ...] = Field(
         default=(),
         description="Human-readable amenity labels beyond the filterable amenity set.",
     )
     nearby_attractions: tuple[str, ...] = ()
     reviews: tuple[Review, ...] = ()
+
+    @property
+    def cheapest_rate(self) -> Rate | None:
+        """Lowest-priced rate across all rooms, or ``None`` if unpriced."""
+        rates = [rate for room in self.rooms for rate in room.rates]
+        return min(rates, key=lambda r: r.price) if rates else None
+
+    @property
+    def cheapest_refundable_rate(self) -> Rate | None:
+        """Lowest-priced free-cancellation rate across all rooms, or ``None``."""
+        refundable = (CancellationKind.FREE, CancellationKind.FREE_UNTIL)
+        rates = [
+            rate
+            for room in self.rooms
+            for rate in room.rates
+            if rate.cancellation.kind in refundable
+        ]
+        return min(rates, key=lambda r: r.price) if rates else None

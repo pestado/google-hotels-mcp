@@ -9,6 +9,7 @@ import pytest
 from ghotels.errors import ProtocolError
 from ghotels.models.detail import CancellationKind
 from ghotels.parsing import parse_detail_response
+from ghotels.parsing.detail import _parse_numeric_string
 
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
@@ -35,6 +36,7 @@ class TestGolden:
         assert golden["name"] == "Mandarin Oriental, New York"
         assert golden["address"].startswith("80 Columbus Cir")
         assert golden["phone"].startswith("+1")
+        assert golden["website_url"].startswith("https://www.mandarinoriental.com/")
         assert golden["description"]
         rooms = golden["rooms"]
         assert len(rooms) == 26
@@ -48,6 +50,12 @@ class TestGolden:
         )
         providers = {rate["provider"] for room in rooms for rate in room["rates"]}
         assert providers == {"Booking.com", "Expedia.co.uk", "Hotels.com", "Mandarinoriental.com"}
+        assert len(golden["summary_offers"]) == 22
+        assert golden["summary_offers"][0]["provider"] == "Evendo"
+        assert golden["summary_offers"][0]["price"] == 940
+        assert golden["summary_offers"][0]["total_price"] == 2819
+        official = [o for o in golden["summary_offers"] if o["is_official"]]
+        assert [o["provider"] for o in official] == ["Mandarinoriental.com"]
         assert len(golden["reviews"]) == 2
         assert all(review["body"] for review in golden["reviews"])
 
@@ -236,3 +244,63 @@ class TestRoomsAndPriceFloor:
         ]
         entry[6] = [None, None, [None, None, providers]]
         assert parse_detail_response([entry], reference=REFERENCE).rooms == ()
+
+
+class TestSummaryOffersAndHelpers:
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("US$940", 940),
+            ("US$1,146", 1146),
+            ("$94.99", 95),
+            ("€1.146", 1146),
+            ("1.146 €", 1146),
+            ("€94,50", 94),
+            ("€1.146,60", 1147),
+            ("1 146 €", 1146),
+            ("£1,200,000", 1200000),
+            ("free", None),
+            ("12.3456", None),
+            ("10-20", None),
+        ],
+    )
+    def test_parse_numeric_string_locales(self, raw, expected):
+        assert _parse_numeric_string(raw) == expected
+
+    def test_parses_organic_providers_and_rate_helpers(self):
+        entry = make_detail_entry()
+        organic = [
+            [
+                ["Direct.com", 1, "/travel/lodging/clk?a=1", None, None, True],
+                *([None] * 11),
+                [
+                    None,
+                    None,
+                    None,
+                    None,
+                    ["€1.146"],
+                    ["€3.438"],
+                    *([None] * 6),
+                    [None, [True, "Sep 9"]],
+                ],
+            ],
+            [
+                ["CheapOTA", 2, "/travel/lodging/clk?a=2", None, None, False],
+                *([None] * 11),
+                [None, None, None, None, ["€145"], ["€435"], *([None] * 6), [None, [False]]],
+            ],
+        ]
+        block = [None] * 22
+        block[2] = entry[6][2][2]
+        block[21] = organic
+        entry[6][2] = block
+
+        detail = parse_detail_response([entry], requested_currency="EUR", reference=REFERENCE)
+        assert [o.provider for o in detail.summary_offers] == ["CheapOTA", "Direct.com"]
+        assert detail.summary_offers[0].price == 145
+        assert detail.summary_offers[1].price == 1146
+        assert detail.summary_offers[1].is_official is True
+        assert detail.cheapest_rate is not None
+        assert detail.cheapest_rate.price == 150
+        assert detail.cheapest_refundable_rate is not None
+        assert detail.cheapest_refundable_rate.price == 180
