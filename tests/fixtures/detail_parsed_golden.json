@@ -8,7 +8,14 @@
   "longitude": -73.98304399999999,
   "star_class": 5,
   "star_class_label": "5-star hotel",
-  "price": null,
+  "price": {
+    "amount": 940,
+    "currency": "USD",
+    "total_amount": 2819,
+    "taxes_and_fees": 371,
+    "check_in": "2026-09-10",
+    "check_out": "2026-09-13"
+  },
   "rating": {
     "score": 4.6,
     "review_count": 1841,
@@ -52,8 +59,8 @@
     "WIFI"
   ],
   "deal_percent": null,
-  "check_in_time": "3:00\u202fPM",
-  "check_out_time": "12:00\u202fPM",
+  "check_in_time": "3:00 PM",
+  "check_out_time": "12:00 PM",
   "nearby": [
     {
       "name": "59 St-Columbus Circle",
@@ -125,6 +132,7 @@
   "description": "Luxe rooms in an upscale high-rise lodging with a refined spa, modern American dining & a bar.",
   "address": "80 Columbus Cir, New York, NY 10023, United States",
   "phone": "+1 212-805-8800",
+  "website_url": "https://www.mandarinoriental.com/en/new-york/manhattan?src=loc.yext.monyc.ggl",
   "rooms": [
     {
       "name": "King Room with River View",
@@ -140,7 +148,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-08",
-            "description": "Free cancellation until Sep 8 11:59\u202fPM"
+            "description": "Free cancellation until Sep 8 11:59 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -162,11 +170,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQAhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiACEgKet_D_BwE&category=acrcp_v1_48&sig=AOD64_2YBNyko2K6rZmmibVVvIk9fAy_aQ&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 1846,
+          "currency": "USD",
+          "total_price": 5537,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQAxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiADEgKL1PD_BwE&category=acrcp_v1_48&sig=AOD64_06sMEB_BXWmtgSHIjPXdBG7rzD6g&adurl"
         }
       ]
     },
@@ -184,11 +206,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQBBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAEEgJpe_D_BwE&category=acrcp_v1_48&sig=AOD64_2o1lfzKEUSrgaLdo1Rr7cyhXmRwA&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 1846,
+          "currency": "USD",
+          "total_price": 5537,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQBRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAFEgLJAPD_BwE&category=acrcp_v1_48&sig=AOD64_0iNIFbvZiveuoQrBzYa0cN-OSKkg&adurl"
         }
       ]
     },
@@ -206,11 +242,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQBhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAGEgKp4PD_BwE&category=acrcp_v1_48&sig=AOD64_3NgwVA99slyYUpSIGonMcdRlrWfg&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 1846,
+          "currency": "USD",
+          "total_price": 5537,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQBxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAHEgIoAPD_BwE&category=acrcp_v1_48&sig=AOD64_3xiTf-nkWdoKpLhQL9WSUOPJeLTg&adurl"
         }
       ]
     },
@@ -228,7 +278,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -242,11 +292,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQFhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASACEgKXDvD_BwE&category=acrcp_v1_48&sig=AOD64_0FfTPOJgSIFRQqe0vm0YwDbQ_WyA&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQMBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCADEgL9mvD_BwE&category=acrcp_v1_48&sig=AOD64_0v_8N2d8dbenDXvIMM0pGvSsV0Ow&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQFxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASADEgJ88_D_BwE&category=acrcp_v1_48&sig=AOD64_3ZAkpk7opZ2vGjcVt0EJkJTVTeBQ&adurl"
         }
       ]
     },
@@ -264,7 +342,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -278,11 +356,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQGBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAEEgIiS_D_BwE&category=acrcp_v1_48&sig=AOD64_1tEVFm0Xlb4zaXu8cSKFrkZjuR9Q&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQMhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAFEgIPdfD_BwE&category=acrcp_v1_48&sig=AOD64_01mOmAuBZkb3B9JgWNPLPgBno0VA&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQGRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAFEgIZLfD_BwE&category=acrcp_v1_48&sig=AOD64_2BBBhfaT3M_ScIbTL71cof3A9A4A&adurl"
         }
       ]
     },
@@ -300,7 +406,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -314,11 +420,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQGhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAGEgJ3NvD_BwE&category=acrcp_v1_48&sig=AOD64_35mD_SZY9FRaxlw7h8NhNilXCd5Q&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQNBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAHEgJObfD_BwE&category=acrcp_v1_48&sig=AOD64_2BGQITVEj2zk66pZiAKQ_zs2Rp1A&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 1845,
+          "currency": "USD",
+          "total_price": 5535,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQGxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAHEgLMc_D_BwE&category=acrcp_v1_48&sig=AOD64_0r-QHgkjfSji67yY5m3bAo5mLS9A&adurl"
         }
       ]
     },
@@ -336,7 +470,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-08",
-            "description": "Free cancellation until Sep 8 11:59\u202fPM"
+            "description": "Free cancellation until Sep 8 11:59 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -358,11 +492,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQCBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAIEgK-PPD_BwE&category=acrcp_v1_48&sig=AOD64_2Nf-Zo8FnUyTmx0fI0r6OlzB5vLA&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 2917,
+          "currency": "USD",
+          "total_price": 8750,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQCRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAJEgLBzPD_BwE&category=acrcp_v1_48&sig=AOD64_0gonLNFiAAVO2ion6uBCqQdgv-SA&adurl"
         }
       ]
     },
@@ -380,7 +528,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -394,11 +542,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQHBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAIEgKmzfD_BwE&category=acrcp_v1_48&sig=AOD64_3SEkgC3HnRBm2VWrvKEZ9rD67l9w&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 2916,
+          "currency": "USD",
+          "total_price": 8747,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQNhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAJEgKpcPD_BwE&category=acrcp_v1_48&sig=AOD64_2_BnVt5I1mJCnNlUQCMtSECc4o3g&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 2916,
+          "currency": "USD",
+          "total_price": 8747,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQHRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAJEgJqy_D_BwE&category=acrcp_v1_48&sig=AOD64_1h1aQeJPdwvT7LaXNVQZ_uAuYefw&adurl"
         }
       ]
     },
@@ -416,11 +592,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQChoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAKEgJvKvD_BwE&category=acrcp_v1_48&sig=AOD64_06k6OpMpLlWhbGKxrnbx_XosilYw&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 3146,
+          "currency": "USD",
+          "total_price": 9439,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQCxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiALEgLbJPD_BwE&category=acrcp_v1_48&sig=AOD64_0ofpnTgZqpOZvfSw6gVDI2weQ3yQ&adurl"
         }
       ]
     },
@@ -438,7 +628,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -452,11 +642,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQHhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAKEgIxHPD_BwE&category=acrcp_v1_48&sig=AOD64_1GDOlCtDnHBTvygngJqLavzAa6fQ&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 3145,
+          "currency": "USD",
+          "total_price": 9435,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQOBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCALEgJc3PD_BwE&category=acrcp_v1_48&sig=AOD64_1njw6FJVsZf6T7np1vD06Rd1QiVA&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 3145,
+          "currency": "USD",
+          "total_price": 9435,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQHxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASALEgKaZPD_BwE&category=acrcp_v1_48&sig=AOD64_0uMVG9PLKyu07JRkdwoC_ZD7AsJQ&adurl"
         }
       ]
     },
@@ -474,11 +692,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQDBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAMEgJ6EfD_BwE&category=acrcp_v1_48&sig=AOD64_3-OQ-NWIGkS3MlMdTDYzsDMiXXbg&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 4525,
+          "currency": "USD",
+          "total_price": 13576,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQDRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiANEgI92vD_BwE&category=acrcp_v1_48&sig=AOD64_2RzH9AgpOtdfe-q2ja4Bl2BINVyg&adurl"
         }
       ]
     },
@@ -496,7 +728,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -510,11 +742,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQIBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAMEgIB3PD_BwE&category=acrcp_v1_48&sig=AOD64_1g9jmi5o_eUmG7bB-uO4C25pkPfQ&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 4524,
+          "currency": "USD",
+          "total_price": 13571,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQOhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCANEgLS7fD_BwE&category=acrcp_v1_48&sig=AOD64_10_EBWjuU7mhRu17K0SYzhEDGi7g&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 4524,
+          "currency": "USD",
+          "total_price": 13571,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQIRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASANEgKZDvD_BwE&category=acrcp_v1_48&sig=AOD64_3dKEla3ywG_FS5XAILwCxVZgTzuw&adurl"
         }
       ]
     },
@@ -532,11 +792,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQDhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAOEgINufD_BwE&category=acrcp_v1_48&sig=AOD64_2EIrzfaDXvc0tkgQqr54b7KiXR5g&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 4908,
+          "currency": "USD",
+          "total_price": 14723,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQDxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAPEgKHTvD_BwE&category=acrcp_v1_48&sig=AOD64_3NVJOGFYLtOjUHLKJJsJIwg784PQ&adurl"
         }
       ]
     },
@@ -554,7 +828,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -568,11 +842,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQIhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAOEgKvUvD_BwE&category=acrcp_v1_48&sig=AOD64_3V3bK198kDw7KLIfmd5BD-mGUMfA&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 4906,
+          "currency": "USD",
+          "total_price": 14718,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQPBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAPEgIhQvD_BwE&category=acrcp_v1_48&sig=AOD64_2f5FGF9-jz8h5zZYGEzK9feGPQcg&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 4906,
+          "currency": "USD",
+          "total_price": 14718,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQIxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAPEgKDJvD_BwE&category=acrcp_v1_48&sig=AOD64_04b5i6k2LKuIODG2Jakj9JpSCyPw&adurl"
         }
       ]
     },
@@ -590,11 +892,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQEBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAQEgKlVPD_BwE&category=acrcp_v1_48&sig=AOD64_1wPI1fVqudGADljB__WvwtlQ6bVQ&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 5889,
+          "currency": "USD",
+          "total_price": 17667,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQERoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiAREgL4L_D_BwE&category=acrcp_v1_48&sig=AOD64_3fdt_5-rGKW6bqSMLRQ77Xr5KO7w&adurl"
         }
       ]
     },
@@ -612,11 +928,25 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQEhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiASEgLzN_D_BwE&category=acrcp_v1_48&sig=AOD64_081q_T_ZUIxWb7Kxa0hn26iFYvIg&adurl"
+        },
+        {
+          "provider": "Mandarinoriental.com",
+          "price": 5481,
+          "currency": "USD",
+          "total_price": 16444,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQExoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYAiATEgJr9PD_BwE&category=acrcp_v1_48&sig=AOD64_0R0C7WwZufBjsXRRqhS9aOegj0aQ&adurl"
         }
       ]
     },
@@ -634,7 +964,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -648,11 +978,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQJBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAQEgLQcPD_BwE&category=acrcp_v1_48&sig=AOD64_3ht5fBbpUzRmwWfydFMqrDIbRM7g&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 5480,
+          "currency": "USD",
+          "total_price": 16439,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQPhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAREgLI5_D_BwE&category=acrcp_v1_48&sig=AOD64_3yOOxkEXMM_HJ7nvJaifjPJGpbyw&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 5480,
+          "currency": "USD",
+          "total_price": 16439,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQJRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAREgKgsPD_BwE&category=acrcp_v1_48&sig=AOD64_01k5yCAcVrPQdreobVYc0hNHC17g&adurl"
         }
       ]
     },
@@ -670,7 +1028,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -684,11 +1042,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQJhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASASEgJDLvD_BwE&category=acrcp_v1_48&sig=AOD64_1TTKvAuoQlVpcugDesSL6XZDqLxw&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 6282,
+          "currency": "USD",
+          "total_price": 18847,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQQBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCATEgJoEPD_BwE&category=acrcp_v1_48&sig=AOD64_2CM_FwxGQv8cI4Ef_7YNenwNuI1g&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 6282,
+          "currency": "USD",
+          "total_price": 18847,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQJxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASATEgJFSvD_BwE&category=acrcp_v1_48&sig=AOD64_2vWjkEw5QsGtgWDmcW-49Q_xf0iA&adurl"
         }
       ]
     },
@@ -706,7 +1092,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-08",
-            "description": "Free cancellation until Sep 8 11:59\u202fPM"
+            "description": "Free cancellation until Sep 8 11:59 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -728,7 +1114,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -742,7 +1128,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -764,7 +1150,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-08",
-            "description": "Free cancellation until Sep 8 11:59\u202fPM"
+            "description": "Free cancellation until Sep 8 11:59 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -786,7 +1172,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-08",
-            "description": "Free cancellation until Sep 8 11:59\u202fPM"
+            "description": "Free cancellation until Sep 8 11:59 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -808,7 +1194,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -822,11 +1208,39 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQKRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAVEgLbmPD_BwE&category=acrcp_v1_48&sig=AOD64_0bFRg92R7un4ZKSCeuEA3fQC00SA&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 7430,
+          "currency": "USD",
+          "total_price": 22289,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQQxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAWEgK4pPD_BwE&category=acrcp_v1_48&sig=AOD64_3Q1gvGH0L1ac3kTIgY309HqEfc2g&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 7430,
+          "currency": "USD",
+          "total_price": 22289,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQKhoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAWEgI4IvD_BwE&category=acrcp_v1_48&sig=AOD64_2Mldc7H21IOgXuvVTnCqsH7beFbw&adurl"
         }
       ]
     },
@@ -844,7 +1258,7 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
@@ -858,13 +1272,329 @@
           "cancellation": {
             "kind": "free_until",
             "free_until": "2026-09-09",
-            "description": "Free cancellation until Sep 9 6:00\u202fPM"
+            "description": "Free cancellation until Sep 9 6:00 PM"
           },
           "breakfast_included": false,
           "includes_taxes_and_fees": false,
           "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQKxoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAXEgKVM_D_BwE&category=acrcp_v1_48&sig=AOD64_3Z-6hiBL8TeFmEu8JMuEgPs_bhbA&adurl"
+        },
+        {
+          "provider": "Expedia.co.uk",
+          "price": 7430,
+          "currency": "USD",
+          "total_price": 22289,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQRRoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYBCAYEgInFPD_BwE&category=acrcp_v1_48&sig=AOD64_262cvd-ZcumJ6myjmmlewcrUG9TQ&adurl"
+        },
+        {
+          "provider": "Hotels.com",
+          "price": 7430,
+          "currency": "USD",
+          "total_price": 22289,
+          "cancellation": {
+            "kind": "free_until",
+            "free_until": "2026-09-09",
+            "description": "Free cancellation until Sep 9 6:00 PM"
+          },
+          "breakfast_included": true,
+          "includes_taxes_and_fees": false,
+          "booking_url": "https://www.google.com/aclk?sa=l&ai=DChsSEwi3-vm--5iWAxVXUkECHcToDKkYACICCAEQLBoCd3M&co=1&ase=2&gclid=EAIaIQobChMIt_r5vvuYlgMVV1JBAh3E6AypEAoYASAYEgJwOvD_BwE&category=acrcp_v1_48&sig=AOD64_3hn5QGfDvOXwTks-AgDLNPb95Hnw&adurl"
         }
       ]
+    }
+  ],
+  "summary_offers": [
+    {
+      "provider": "Evendo",
+      "price": 940,
+      "currency": "USD",
+      "total_price": 2819,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osy7521X_GmTOgyP1DhkKGsxYhWdcQZur1ashwkjyZ-4wR3V4QNUmUsVo9x6cR1zxsL2OPCei_q1THemBeIpnS5ZosPaO-cMkEW9zGK6qBseRZI1YpteZe9HtpjX7_csVskBSmZQrcg9zcnlPB9U3Jjlh-4QMUK83DbIcFPm1gc5XgsXhNvbrL6ljXQUw8yGUg&pcurl=https://evendo.com/stays/mandarin-oriental-new-york/00253007?check_in%3D2026-09-10%26check_out%3D2026-09-13%26who%3D%255B%257B%2522adults%2522:2,%2522children%2522:%255B%255D%257D%255D%26currency%3DUSD%26language%3Den%26country%3DGB%26utm_source%3Dgoogle%26utm_medium%3Dgooglehotels%26utm_campaign%3Dlocaluniversal%26pdtax%3D371.47%26pdtotal%3D2818.76%26prid%3D&s=AD1XQnmLA-m4hUgv-U5iwdB1jrY_&ap=1"
+    },
+    {
+      "provider": "Super.com",
+      "price": 949,
+      "currency": "USD",
+      "total_price": 2846,
+      "is_official": false,
+      "cancellation": {
+        "kind": "non_refundable",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osw67r6dwpKvjZ01xrq5fcklWlCDgZKZ9eNxtIo4kp10-hSkoiWyS_XgHf_t3Jt-Jex36nXZyp6v24taqm0YtRq9eI3vSPCbCDDN2dfspmBa3VpCbn8EBxcoaLf4ZooivSKo5_fXAfw9kDDz8rPQSoBnqPq3TAL2qoDmCUlKCpxcV_0_Q9D8xS5ewA&pcurl=https://www.super.com/travel/transition/?data%3Dprice%3D2466.18%2526total_price%3D2845.72%2526retail_price%3D4470.42%2526retail_total_price%3D5158.41%2526request_id%3D13703644799304755200%2526ps%3D330056%2526pb%3D0-slAkZlDjP06IhVxwa_7OANgbYE9c01Tr_xgJUubgdbGN0BSnCInGPqFrGV9M64SKfmlHuoDQYVjqXIBalSjMnh7ma_9hUM5rmN957lPT9V_0o9VjnBFRPRk0Y0RtqH9e1kVbEklHMrBm3Mo1f2WuqmPifQ9kp323n4vIYI5TY%25253D%2526gha_pull_request%3DTrue%2526alwd_rand%3Dfalse%2526gt%3D1786457900%2526sg%3DPD5ir%2526sid%3DGHA_MD6%2526cmab_id%3D32%2526xb%3Dc%2526ib%3Dfalse%2526s2b%3Dm1%2526all_inclusive%3Dfalse%26utm_source%3Dgha%26utm_content%3Dlocaluniversal%26currency%3DUSD%26user_country%3DGB%26verification%3Dfalse%26rate_rule_ids%3D%26date_type%3Ddefault%26rate_rule_id%3Dsignedout_desktop%26display_currency%3DUSD%26display_all_inclusive_price%3D2845.72%26checkin_at%3D2026-09-10%26checkout_at%3D2026-09-13%26provider_hotel_id%3D10004178844%26provider%3Dean%26num_adults%3D2%26children%3D%5B%5D%26hotel_campaign%3D%26utm_campaign%3D%26user_locale%3Den-GB%26user_list_id%3D%26utm_medium%3Dorganic%26utm_id%3Dgha_organic&s=AD1XQnn2Yh9kFf_WGVNhtvZBomEw&ap=1"
+    },
+    {
+      "provider": "trivago DEALS",
+      "price": 959,
+      "currency": "USD",
+      "total_price": 2877,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OsxwHkw-M5QJ59w-je_CLDsdFt7WYJJRVZZDzkRDfOHYWLZrxih9NaXGTQEwnR1bK2Jj1zDp03BitfjFWEnhBWmkcvvycBfIBG3eTsgsa-tbEXDAV7gcT0zHIdWs-I3aZoohWqfTD2MejG4-CVZejTQLGB9xKIel20jS85KsuXIIKuTWQfumxrB2lp0yK7_RGVG60FRJBjtd&pcurl=https://www.trivago.deals/hotels/united-states_ny_new-york/125961_mandarin-oriental-new-york?checkIn%3D2026-09-10%26checkOut%3D2026-09-13%26placeId%3DH125961%26campaignName%3DTrivagoDeals_Google_UK%26currencyCode%3DUSD%26dealKey%3DCAIQxwYiDAj00-zTBhC0wv7QASpJDQCAMUQVABAzRSUfZYhDLdej-EAwATgERQAgBUVKCwjw0-zTBhDAi79dYgpTdGFuZGFyZCBLaAFwbo0BKXwxRKAB5MoPqAHIBjDHBjiJ2AdArvYPSANSCN_Mugzt8pEFWLoGYgMKASA%26countryCode%3DGB%26languageCode%3Den%26rule%3DGoogle_UK%26site%3Dlocaluniversal%26ads%3D%26origin%3D31%26priceDisplayedTotal%3D2876.59%26priceDisplayedTax%3D378.90%26device%3Ddesktop%26adults%3D2%26children%3D0&s=AD1XQnlmYyZQtgpsjFPh0SMvz3Op&ap=1"
+    },
+    {
+      "provider": "Etrip.net",
+      "price": 989,
+      "currency": "USD",
+      "total_price": 2968,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osz_muvFKI_d-4Zu5GYDG2Fv0VJQjDG1HXilYMSN3vT8ZpSjTuuHNMrcljIe3HPrjXMB50M5v9ynUAkPcBa9qwFc7MlSNKMM8oPy-rItjKE_biea7RdF4eIOPh1yGaTfNU7MmBbDVAqqF34hk1nsZPU-Rl5O9TwMjrNu8g2h0bDEFI5mpsI&pcurl=https://deals.etrip.net/?sig%3De9cc68956712e1e5d60f579a67e54afadd83f5d631dc9782cc50d47864de2f2c2d32303330363031313335%26turl%3Dhttps%253A%252F%252Fsearch.etrip.net%252FHotel%252FSearch%253FcheckIn%253D2026-09-10%2526checkOut%253D2026-09-13%2526currency%253DUSD%2526forceCurrencyChange%253D1%2526lang%253Den%2526forceLanguageChange%253D1%2526rooms%253D2%253A%2526utm_source%253Dgha%2526utm_medium%253Dcpc%2526hotelId%253D1099930%2526userCountry%253DGB%2526profile%253Dr2d2m73kn8%2526preferredRate%253D2968.11%2526label%253Dsrc%25253Dgha%252526cltype%25253Dhotel%252526datype%25253Ddefault%252526gsite%25253Dlocaluniversal%252526vf%25253D0%252526ucountry%25253DGB%252526udevice%25253Ddesktop%252526hotel%25253D1099930%252526day%25253D10%252526month%25253D09%252526year%25253D2026%252526los%25253D3%252526price%25253D2968.11%252526currency%25253DUSD%252526cid%25253D%252526listid%25253D%252526rateid%25253DGB_D%252526closerateid%25253D%252526promo%25253D0%252526isPrivateRate%25253D0%252526isAudienceUser%25253D0%252526isPaidClick%25253D0%252526%2526cp%253DIfshbjtNOlhQQvd3ChAI-tILGIfiASIDR0JQUgEyEhoV9vtuFBoLbzd4d0FRN3lzaFEoBDCV5ezTBg&s=AD1XQnkIL8DR7k36ajTwVfd3KDT5&ap=1"
+    },
+    {
+      "provider": "Vio.com",
+      "price": 989,
+      "currency": "USD",
+      "total_price": 2968,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OsxFjUlmY3Mswt5o4iFBiGBORrmHUSM9j2dw5eP_ir3HJRM3QyE9-2OSFWnjL1HfXF6WTR_s2BPZQKIRA1K17Ef506njDLV1HF8cfsrnCmLkve5wplpGi8hmu_9uLA0Cq95OhUgyImMjo2qSiWTb1c5OWJgwyPsWI_Joa8lsZpESlQoo2evj6P38&pcurl=https://deals.vio.com/?sig%3D73aca13c7f952d2641c156f3e69125e1eb497c325f122828ee5aa8797168b9a12d32303331333438363233%26turl%3Dhttps%253A%252F%252Fwww.vio.com%252FHotel%252FSearch%253FcheckIn%253D2026-09-10%2526checkOut%253D2026-09-13%2526currency%253DUSD%2526forceCurrencyChange%253D1%2526lang%253Den%2526forceLanguageChange%253D1%2526rooms%253D2%253A%2526utm_source%253Dgha%2526utm_medium%253Dcpc%2526hotelId%253D1099930%2526userCountry%253DGB%2526profile%253Dr2d2m73kn8%2526preferredRate%253D2968.11%2526deviceType%253Ddesktop%2526label%253Dsrc%25253Dgha%252526cltype%25253Dhotel%252526datype%25253Ddefault%252526gsite%25253Dlocaluniversal%252526vf%25253D0%252526ucountry%25253DGB%252526udevice%25253Ddesktop%252526hotel%25253D1099930%252526day%25253D10%252526month%25253D09%252526year%25253D2026%252526los%25253D3%252526price%25253D2968.11%252526currency%25253DUSD%252526cid%25253D%252526listid%25253D%252526rateid%25253DGB_D%252526closerateid%25253D%252526promo%25253D0%252526isPrivateRate%25253D0%252526isAudienceUser%25253D0%252526isPaidClick%25253D0%252526%2526cp%253DIfshbjtNOlhQQvd3ChAI-tILGIfiASIDR0JQUgEyEhoV9vtuFBoLbzd4d0FRN3lzaFEoBDCV5ezTBg&s=AD1XQnmxVOol3Qonmt9YIHfr26Ew&ap=1"
+    },
+    {
+      "provider": "goseek.com",
+      "price": 989,
+      "currency": "USD",
+      "total_price": 2968,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswPJyxAUAxhgYlSqhCiopIaWzcsQY3WTvfX4-2YmRtv9BHLCm18dBZPHMTa1ChoW_WTTdcEC1EJLYMbcGwtlPrcY_I7lgCIawFhx_QF5pMbL5uhJQzE6JFKlVQRA7PPlF0-hxuUiOkgo1GxHj5h4VSqds4EPCZQxeOuIK1NGZR3bRFRduumdtTEqdD724i-LA&pcurl=https://deals.goseek.com/?sig%3D34c47a49c3e8320dca5a5dda0da2a460c1bc23afde972e2894a4ff0b6052fb53383131303836353931%26turl%3Dhttps%253A%252F%252Fwww.goseek.com%252FHotel%252FSearch%253FcheckIn%253D2026-09-10%2526checkOut%253D2026-09-13%2526currency%253DUSD%2526forceCurrencyChange%253D1%2526lang%253Den%2526forceLanguageChange%253D1%2526rooms%253D2%253A%2526utm_source%253Dgha%2526utm_medium%253Dcpc%2526hotelId%253D1099930%2526userCountry%253DGB%2526profile%253Dr2d2m73kn8%2526preferredRate%253D2968.11%2526deviceType%253Ddesktop%2526label%253Dsrc%25253Dgha%252526cltype%25253Dhotel%252526datype%25253Ddefault%252526gsite%25253Dlocaluniversal%252526vf%25253D0%252526ucountry%25253DGB%252526udevice%25253Ddesktop%252526hotel%25253D1099930%252526day%25253D10%252526month%25253D09%252526year%25253D2026%252526los%25253D3%252526price%25253D2968.11%252526currency%25253DUSD%252526cid%25253D%252526listid%25253D%252526rateid%25253DGB_D%252526closerateid%25253D%252526promo%25253D0%252526isPrivateRate%25253D0%252526isAudienceUser%25253D0%252526isPaidClick%25253D0%252526%2526cp%253DIfshbjtNOlhQQvd3ChAI-tILGIfiASIDR0JQUgEyEhoV9vtuFBoLbzd4d0FRN3lzaFEoBDCV5ezTBg&s=AD1XQnkRkM3febafCDP0TiFLN3_b&ap=1"
+    },
+    {
+      "provider": "Travellergram",
+      "price": 1071,
+      "currency": "USD",
+      "total_price": 3214,
+      "is_official": false,
+      "cancellation": {
+        "kind": "non_refundable",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswGjUpJ9OM45YM18dNU21uOCN4eHrVJ1dmYLuDHHqvNWWJ4jGujVibPWQYAKh_C8sFkx5ceXgsRJoY2D8qJnyF32iLhRn5Y9VB9m5mYo2PN_cd4kt0SfL93znxy2m6c7Ng88NsJcmJFsLo_4jYRgzpNYdo8IzSOcHNeIlTMwIktfR3b&pcurl=https://www.travellergram.com/hotel/availableRoom?destinasi%3D455806%26checkin%3D2026-09-10%26checkout%3D2026-09-13%26child%3D0%26room%3D1%26nationality%3DGB%26isgoogle%3D1%26utm_source%3DGoogleHPA%26utm_medium%3Dlocaluniversal%26utm_campaign%3DMetaI%252FO%26utm_content%3DGB%26adult%3D2&s=AD1XQnlBESCH1q2YfIDn6-kECX_s&ap=1"
+    },
+    {
+      "provider": "Traveloka.com",
+      "price": 1143,
+      "currency": "USD",
+      "total_price": 3430,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 4:59 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OszifSlDZEKTdoISO3TgAt7Td69MtemsXUc_1MTlTxB_PbBAntDBRPGC8F_lN2ZMvRlo1xjhV547oy1_8Jy2t-Rhzg30dUZh7IoiV_8FP70iOkf0H17xJsUV0b1MABqpBf5mWmFm9u31IChNEOd5oEp_hvSbrV7BEO4y-JjDSIfJ2d2O8W4GXzHs&pcurl=https://www.traveloka.com/en-en/hotel/search?spec%3D10-09-2026.13-09-2026.3.1.HOTEL_GEO.4005128638.New%2520York.2%26hotelId%3D1000000211803%26contexts%3D%257B%2522accessCode%2522:%252290975GHAD1305desktop%2522%252C%2522metasearchRequestId%2522%253A%2522e2ca21e7-d919-4836-a5dc-0a5d6a697c35%2522%252C%2522dateSelectionType%2522%253A%2522default%2522%252C%2522plc%2522%253A%2522deHKolqnmTWtZOiHB1wTveKrsPhwj5ccWFC8MQcfSeAjjRI1lhnFaR45lIMmyR%252BskzhtiSzTATrrmsWoB%252FQd7Q%253D%253D%2522%252C%2522pvlc%2522%253A%25225iOWeXPoG7MBkUV%252FMxo63i81YpN6z60hzPV7jdcFkc8rBh%252BpAJJbWgnOsGXobiOs%2522%257D%26metasearchId%3DGoogleHotelAdsUser%26metasearchRateId%3Ddesktop%26metasearchRatekey%3DsgyUU2M0LrnnpXh1LPwoI%26priceDisplay%3DTOTAL%26metasearchRefid%3D12345678910abcdefghijk@-%26adType%3D0%26PPA%3D0%26hotelCampaign%3D1%26cur%3DUSD&s=AD1XQnlpgrrSQNpWnlsgkANR7vg6&ap=1"
+    },
+    {
+      "provider": "Mandarinoriental.com",
+      "price": 1146,
+      "currency": "USD",
+      "total_price": 3439,
+      "is_official": true,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 6:00 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OsxRKEIyn_9NU8i_DamR6kx1ryB8XHRKl61DWj-ptbZOEob8unFevZl7l2mxUyZov1zTmOyBxWMNX4bM2AQAD1lDgIQjowdZlNh5-3SW-9x8-F39aHJ4AAtGIOkbF41jlSdMuq9CCrxgAqHm2ko5znFBsOV95zbm_W5fIwf3NYMTAZsFgFGYBTJd&pcurl=https://linkcenterus.derbysoftca.com/dplatform-linkcenter/booking.htm?hotelCode%3DMANDARINORIENTAL-532%26providerHotelCode%3DMANDARINORIENTAL-532%26checkInDate%3D2026-09-10%26checkOutDate%3D2026-09-13%26identifier%3Ddh-google%26price%3D3438.94%26roomTypeCode%3DRO3K%26ratePlanCode%3D20OMN3%26currency%3DUSD%26userCurrency%3DUSD%26language%3Den%26userCountry%3DGB%26testClick%3Dfalse%26sitetype%3Dlocaluniversal%26deviceType%3Ddesktop%26priceDisplayedTax%3D448.14%26priceDisplayedTotal%3D3438.94%26partnerId%3Dderby-mandarinoriental%26campaignid%3D%26userlistid%3D%26ifDefaultDate%3Ddefault%26isPromoted%3Dfalse%26s_is_ad%3Dfalse%26adults%3D2%26children%3D0%26clk_src%3D%26is_ds_account%3Dtrue&s=AD1XQnmRCG7oDg1vLDG6BqQoVxfh&ap=1"
+    },
+    {
+      "provider": "BusinessHotels.com",
+      "price": 1147,
+      "currency": "USD",
+      "total_price": 3442,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswCv65gfWS9C3ASiFml6hJBFEIbIltzAlJRxRW4K7124HLwS0dq1Bh8zFEDLapDSIxyDTRPlzi4QMJaOpEWz49XvP3t3C6Enun5epTIvBPtdAbmslaa1HxyqiwRXYRK2Imj93ZklSUf4T0SrfUOC6N-mMQMnejJnRQTKUGRZC_oPW-8YtaFGTUl_5YHhY_AzCYt&pcurl=https://www.businesshotels.com/gha_landing.php?hotel-id%3D700257184%26checkin-date%3D2026-09-10%26checkout-date%3D2026-09-13%26language%3Den%26USER-CURRENCY%3DUSD%26USER-COUNTRY%3DGB%26NUM-ADULTS%3D2%26NUM-CHILDREN%3D0%26is_google%3Dfalse%26alternate_hotel_id%3D700257184BH2100771552!%26ts%3D20260910%26ts2%3D20260913%26sig%3DGL700257184700257184BH2100771552!%26src%3Dfree%26click_type%3Dhotel%26google_site%3Dlocaluniversal%26campaign_id%3D%26user_lang%3Den&s=AD1XQnk3szCrV0dG5bkM7CFxQVW3&ap=1"
+    },
+    {
+      "provider": "Expedia.co.uk",
+      "price": 1147,
+      "currency": "USD",
+      "total_price": 3441,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 6:00 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Oszihx54TnUFSL9WnY-9PTcJSVsLBi9Ahm5i64hc_CxILZU0_HvMCWVNhkA0nkclekIrd_MC3PHkBdpkqyfAnFlVuW3FJRKS9BBBA3g6441IkC2-E-FdhNSF-u_P0D_osGLb0Cw2_0NkzNKO6fl_vXnNwmJa-85w7rIoi7bTNRKPg8_mVW0L9Z3uP_e-D7Cc&pcurl=https://www.expedia.co.uk/Hotel-Search?selected%3D916343%26startDate%3D2026-09-10%26endDate%3D2026-09-13%26MDPCID%3DGB.META.HPA.HOTEL-ORGANIC-desktop.HOTEL%26MDPDTL%3DHTL.916343.20260910.20260913.DDT.30.CID..AUDID..RRID.bex_uk_desktop%26adults%3D2%26children%3D%26mctc%3D10%26ct%3Dhotel%26mpg%3DUSD%26mpf%3D3441.22%26mpj%3D451.46%26mpr%3D0.00%26mpr%3D0.00%26mpl%3DGBP%26exp_pg%3Dgoogle%26langid%3Den%26ad%3D2%26tp%3D%26utm_source%3Dgoogle%26utm_medium%3Dcpc%26utm_term%3D916343%26utm_content%3Dlocaluniversal%26utm_campaign%3DHotelAds%26rateplanid%3D208671127%26mpm%3D24%26mpn%3D201172623%26mpo%3DEC%26mpp%3D1&s=AD1XQnkMyvft6RIJYoAGgAsf0Lxk&ap=1"
+    },
+    {
+      "provider": "Hotels.com",
+      "price": 1147,
+      "currency": "USD",
+      "total_price": 3441,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 6:00 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osx6AFRYjf1xtmUQRhRq1QPQbmaDeYDPtfTo4xZuUc9a5EJ0wJCOI8NmE2TRI1uvfTQ-bKYje2mpTk2YvG4YuOcgkHZHAPr789FQR41ovAicwy0kxXNxibXRbwCbw6EAfVZaW0DZRdTGMQCVHD87Vm4myXUk_Jdo44EkjVt_DEAMbKj6GQWniLwgZ6VB6qM&pcurl=https://uk.hotels.com/Hotel-Search?selected%3D916343%26startDate%3D2026-09-10%26endDate%3D2026-09-13%26mdpcid%3DHCOM-GB.META.HPA.HOTEL-ORGANIC-desktop.HOTEL%26MDPDTL%3DHTL.916343.20260910.20260913.DDT.30.CID..AUDID.%26adults%3D2%26children%3D%26mctc%3D10%26mpf%3D3441.22%26mpg%3DUSD%26mpl%3DGBP%26mpj%3D451.46%26mpr%3D0.00%26rffrid%3Dsem.hcom.GB.156.024.localuniversal.02.desktop-3.kwrd%3DGGMETA.916343GBen-20260910-D-ABW%3D30-camp%3D-aud%3D-N%26rateplanid%3D208671126%26mpm%3D24%26mpn%3D27366%26mpo%3DEC%26mpp%3D1&s=AD1XQnl5FBg3mxIRbRK9QIXcUhtr&ap=1"
+    },
+    {
+      "provider": "eDreams",
+      "price": 1147,
+      "currency": "USD",
+      "total_price": 3441,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 6:00 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osy82DanS5_SuSd6zAdl7DzMTgYzlvXtNHyOdGGzkJ57OwfvjOhsiR1UJlV5zKjbYI0j2T8oWZN4FE4bD2Y8iSq5Nt3A-JqoSRvt1xiUGRPS6kWKeyxj0W_qCdVLfmzZ_VAaNdjC5ZmSzv3oZZv08gbpRxZV3CWcjJXGA39EcpxkQ0n3Xzp5&pcurl=https://accommodation.edreams.co.uk/Hotel-Search?selected%3D916343%26startDate%3D2026-09-10%26endDate%3D2026-09-13%26adults%3D2%26children%3D%26mpf%3D3441.22%26cur%3DUSD%26mpj%3D451.46%26MDPCID%3DeDreams-UK.DPS.Edreams.MetaSearch-GHA.HOTEL%26mpl%3DGBP%26numberOfRooms%3D1%26locale%3Den_GB%26rffrid%3Dh4p.hcom.GB.ghaodigeo.000.000.kwrd%3D%26pos%3DEDREAMS_UK%26rateplanid%3D238119115%26mctc%3D10%26utm_medium%3Dmetasearch%26utm_campaign%3D211803%26utm_term%3Dhotel%26utm_source%3DFREEBOOKING&s=AD1XQnmMjlDNBPGHL5THew4iM-Wb&ap=1"
+    },
+    {
+      "provider": "Agoda",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3443,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-07",
+        "description": "Free cancellation until Sep 7 11:59 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswPtDkSBA_SNjLvj4XHBCH60fXYG1TMac1jebrQjsBnQZ9Gz2c9TQk1CFnBZUsEmferofNKtKL4MN2MyoA-TV3TDBLnHYeG3X66YHvtA7v4RiFg1S_WODthfASgZ24snMaN21WfoH3MHJ3wus5L2xGzyBOxV4Cqosj6rC49JkzT0XqWKHGtsUNiLIHSQQ&pcurl=https://www.agoda.com/partners/partnersearch.aspx?site_id%3D1917614%26CkInDay%3D10%26CkInMonth%3D09%26CkInYear%3D2026%26CkOutDay%3D13%26campaignid%3D%26CkOutMonth%3D09%26CkOutYear%3D2026%26SearchDateType%3Ddefault%26NumberOfAdults%3D2%26LT%3D30%26NumberOfChildren%3D0%26childages%3D%26NumberOfRooms%3D1%26gsite%3Dlocaluniversal%26los%3D3%26PartnerCurrency%3DUSD%26hid%3D3849617%26RoomID%3D1338789924%26masterRoomId%3D1338789924%26PriceTotal%3D3442.74%26PriceTax%3D451.94%26PriceFee%3D0.00%26RatePlan%3Da63575cc-7932-005d-8ef6-7389452ace58%26UserCountry%3DGB%26Currency%3DUSD%26UserDevice%3Ddesktop%26Verif%3Dfalse%26rr%3Drow_desktop%26audience_list%3D%26mcid%3D27912%26booking_source%3Dcpc%26adType%3D0%26mpt%3DQ2JqaUhYMm1UcDM3dDJGcWFlY1dkU2w5dTlCNndCUzhNZkZKUHNwajF6QmZxSit6aGx5c0swcVVSRHo5c24wMG05RE1xSEd3Y2greC93PT0%26original_rr%3D%26gaClickSrc%3D%26clickType%3Dhotel%26lang%3Den%26pkgId%3DNoBreakfast_NoDinner_true&s=AD1XQnlbXMXrfVBknE3UcHbiyovP&ap=1"
+    },
+    {
+      "provider": "Hotelscombined.co.uk",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3443,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OsyKkQzynneUx8zIla4s8WS76XH8BMZ0JNLamNTWdy2H9AOpKyR59aTavKWXrWZs-qfiyzDQ9VJH2CU0oChz7d_6D5xJYHmq9B-zzNtsCZ9fBPMZYV6VnlK5gBGkgIqr-KcHdENk29eNPqEBRdc5nS9cNTPxL95PAEPLrwYPAOVNyoG3Mr_czTfc5N2yx1dj8mlHdw&pcurl=https://www.hotelscombined.co.uk/semi/ha/hotel_ads/30729/en.html?utm_source%3Dgoogle%26utm_medium%3Dcpc%26utm_term%3D30729%26adType%3D0%26utm_content%3Dlocaluniversal%26utm_campaign%3DHotelAds%26ci%3D2026-09-10%26co%3D2026-09-13%26gs%3Dlocaluniversal%26l%3D3%26pc%3DUSD%26rid%3D%26pdtax%3D451.95%26pdtotal%3D3442.74%26rpid%3D%26uc%3DGB%26ucuc%3DUSD%26d%3Ddesktop%26lc%3Den%26v%3Dfalse%26rrid%3DQUdPREFIUEE-non-us%26k_pc%3D~QUdPREFIUEE%26k_rt%3D%26k_sid%3DtVFkEiEW5t%26k_kct%3D1786459420%26k_gct%3D1786460048%26g%3D2%26r%3D1%26ac%3D2%26k_cc%3Dgb%26dt%3Ddefault%26cmpid%3D%26cmptrack%3D&s=AD1XQnlF99kRuyVAv3Exw4RADQM8&ap=1"
+    },
+    {
+      "provider": "KAYAK.co.uk",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3443,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswF8WZpSJrjlgIAePlgPGLuHePtNwVI2Y1T7t2vzPOz1uEQ2XkWxbk3zCZR4XqFng3n1MeLmY95pz20H3Ng21QulljY6Fa-YmiokyInl9ZbUuUf4Cu8UjPk4eodI4l87r02Vn6ofAaZEhfdup7A_Yb9QVDcxfezYNpYsAcGkP7fNIdtxT0PSJkUAA&pcurl=https://www.kayak.co.uk/semi/ha/hotel_ads/30729/en.html?utm_source%3Dgoogle%26utm_medium%3Dcpc%26utm_term%3D30729%26adType%3D0%26utm_content%3Dlocaluniversal%26utm_campaign%3DHotelAds%26ci%3D2026-09-10%26co%3D2026-09-13%26gs%3Dlocaluniversal%26l%3D3%26pc%3DUSD%26rid%3D%26pdtax%3D451.95%26pdtotal%3D3442.74%26rpid%3D%26uc%3DGB%26ucuc%3DUSD%26d%3Ddesktop%26lc%3Den%26v%3Dfalse%26rrid%3DQUdPREFIUEE-non-us%26k_pc%3D~QUdPREFIUEE%26k_rt%3D%26k_sid%3D0VAEOGLpXu%26k_kct%3D1786459420%26k_gct%3D1786459895%26g%3D2%26r%3D1%26ac%3D2%26k_cc%3Dgb%26dt%3Ddefault%26cmpid%3D%26cmptrack%3D&s=AD1XQnlG_U9zO3D2EbY4x622Bfg3&ap=1"
+    },
+    {
+      "provider": "Priceline",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3443,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-07",
+        "description": "Free cancellation until Sep 7 11:59 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Oswiv96eRM6xNbpa4poLluZUsi8_nbxgWGyto14tYkfcZ262ifLSwYuFq5V29dTYnmnqqQxK9sswexvXSmzsHlV_uReW78gOPyVZ7bAt_HJbIQT7gp8d2ZkW4rJD9NAXD8-9K4eFnlzGI9ExydDE0vekIuOuzorcoE6OkHCpTh6qFlvZcDPGw3ZCcwEfa8NY6f0&pcurl=https://www.priceline.com/r/?channel%3Dmeta%26product%3Dhotel%26theme%3Dghalistings%26refid%3DPLGOOGLEMSS%26refclickid%3DGB_HP%257C4013405_localuniversal_3%257C20260910%257Cdesktop%257Cdefaultdate%7Cpublic%7C%7C%7C30%257C2%257C0%7C0%7CEN%26hotelid%3D4013405%26checkin%3D20260910%26checkout%3D20260913%26rooms%3D1%26currency%3DUSD%26cur%3DUSD%26POSCountryCode%3DGB%26taxDisplayMode%3DBP%26cityID%3D3000016152%26adults%3D2%26land%3DL%26metaid%3Dq8wac-RIolYOBl3U5VnwiWxjz4GCEhJVdDNgpgzH7OrjIXmvpNMsoSQVPbGTYAJvh-bbbic42chPtJ5h_kuURfLeb02lFRr1j25cFU8ozl4ck70QGgBRKNcGYlzuszsyxUEegggpcNO-NCWns6_e6YbErjhNTaOBkJtEyuec-Rq42Elq_wD4ysHitLfZDid43wVt3qY_yuxSV4hcGbQ9u7YzQlXYmGavWwp04KChX690M3Fd83VeUGuApsrzVmIWbwhsnH28zI1-mbR726e9auEv0cBUsrkhDxE68KI0qMPz5xyfHca4qovYzMheMZ18bLDLDPksreavwC7_PQd_s10aarTr-3ktFY6yUNo2cbawHZB7k1Bbdg3kUJ_WotJ5qG06FWfG5iF-Xx3sY8uTHZ2FRFfcprONPadtvPySDUMbwH5f94bbyAHdVwFw7RF5hYAgOnul9spM1RPtQbNurFDrg99B0d0XiJINYahpeseBu75yUbMBOWLrKuAvtmRmLKHh2_R-5OY81YtbpPWeJg%26dblcnt%3Dtrue%26user_num_adults%3D2%26hc%3D1%26pdtax%3D451.95%26pdf%3D0.03%26pdt%3D3442.74%26locale%3Den-us%26ad-src%3D%26numChild%3D0%26aid%3D&s=AD1XQnkUnwAT6eyiWwX5MFFeIOIy&ap=1"
+    },
+    {
+      "provider": "Qantas Hotels",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3444,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OszlSD1y8Myf_3rir3tp4xniR7tmw_wGE-r1iYoS9pGs2mXCFxgdvt97_36zLjxAIcdWMBeRZ3RP8yc-roFEwL-3OAgLaYZYsyueY9kmODZmQwe-KyuZsnLrZGa4J5jXhRTcyg91Tc100HUPQNZZaPzXFv7cvyBx6_YaJaDMmoNzhP-eKYkJ&pcurl=https://www.qantas.com/hotels/properties/18287?adults%3D2%26children%3D0%26infants%3D0%26checkIn%3D2026-09-10%26checkOut%3D2026-09-13%26utm_campaign%3DGoogleHotels%26adType%3D0%26utm_medium%3Dorganic-search%26utm_source%3DGoogle-Hotels%26utm_term%3D18287%26hotelID%3D18287%26hotel_campaign%3D&s=AD1XQnkLsFH8v0ExqtfWKqF9yeRb&ap=1"
+    },
+    {
+      "provider": "momondo.co.uk",
+      "price": 1148,
+      "currency": "USD",
+      "total_price": 3443,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OsyOawd1S_buaZn7bX377JMyBYYHOmGNibQCtACHEvHzgPoUU1R-lz5HrhjnOzTgiqCiCcYX10slfn56yGLjDR9CN0KUx3S2iX0IHLqGUyVBlmIG19u4W4jXmSpamB4LZH7ePgKhRw-R4nJlYm31go_QRipfQBBae4Lmz4_Tn_EW06DOTXd9Pw&pcurl=https://www.momondo.co.uk/semi/ha/hotel_ads/30729/en.html?utm_source%3Dgoogle%26utm_medium%3Dcpc%26utm_term%3D30729%26adType%3D0%26utm_content%3Dlocaluniversal%26utm_campaign%3DHotelAds%26ci%3D2026-09-10%26co%3D2026-09-13%26gs%3Dlocaluniversal%26l%3D3%26pc%3DUSD%26rid%3D%26pdtax%3D451.95%26pdtotal%3D3442.74%26rpid%3D%26uc%3DGB%26ucuc%3DUSD%26d%3Ddesktop%26lc%3Den%26v%3Dfalse%26rrid%3DQUdPREFIUEE-non-us%26k_pc%3D~QUdPREFIUEE%26k_rt%3D%26k_sid%3D0VBkWMN58D%26k_kct%3D1786459420%26k_gct%3D1786459964%26g%3D2%26r%3D1%26ac%3D2%26k_cc%3Dgb%26dt%3Ddefault%26cmpid%3D%26cmptrack%3D&s=AD1XQnnFZa_hEogjFuZMmRqKYhpw&ap=1"
+    },
+    {
+      "provider": "Kiwi Hotels",
+      "price": 1149,
+      "currency": "USD",
+      "total_price": 3447,
+      "is_official": false,
+      "cancellation": {
+        "kind": "unknown",
+        "free_until": null,
+        "description": null
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Osx-uwAVH-R4QHB9tdSSy_VDWNCbsm7AgFRh0qY9NAMVIC1DHnGt3eWev4IQS4GAeReXXUwhT8wyxZWyy8TSt-sWmSuPvTCd3WBsmtjgZtwMriFQVXa6sb0zKU-Zr4DvrumezoWRV52-sj0DDTthHk1kyFRVoF6df-zF83q2LftO8gYWsINvgUSc9TGWyYnCzzOqmcJwAaoM0w&pcurl=https://hotels-tracker.kiwi.com/?sig%3D863672d43279b952b5170ed2c3497011c1cf2b4bb2c02e0599107fa8b3d0ad44333737%26turl%3Dhttps%253A%252F%252Fhotels.kiwi.com%252FHotel%252FSearch%253FcheckIn%253D2026-09-10%2526checkOut%253D2026-09-13%2526currency%253DUSD%2526forceCurrencyChange%253D1%2526lang%253Den%2526forceLanguageChange%253D1%2526rooms%253D2%253A%2526utm_source%253Dkiwi%2526utm_medium%253Dcpc%2526utm_referrer%253Dgha%2526hotelId%253D1099930%2526userCountry%253DGB%2526profile%253DH9wkf23b1j%2526preferredRate%253D3446.91%2526deviceType%253Ddesktop%2526label%253Dsrc%25253Dgha%252526cltype%25253Dhotel%252526datype%25253Ddefault%252526gsite%25253Dlocaluniversal%252526vf%25253D0%252526ucountry%25253DGB%252526udevice%25253Ddesktop%252526hotel%25253D1099930%252526day%25253D10%252526month%25253D09%252526year%25253D2026%252526los%25253D3%252526price%25253D3446.91%252526currency%25253DUSD%252526cid%25253D%252526listid%25253D%252526rateid%25253DGB_D%252526closerateid%25253D%252526promo%25253D0%252526isPrivateRate%25253D0%252526isAudienceUser%25253D0%252526isPaidClick%25253D0%252526%2526cp%253DkWUYTRu0SW5QQvd3ChAIqvMNGNTWASIDR0JQUgEyEhoVtT-5vBoLV2Npd1BSelhIVkEoAjDL7OzTBg&s=AD1XQnnHt6CZH3fnZHmvd7RN5i07&ap=1"
+    },
+    {
+      "provider": "Booking.com",
+      "price": 1719,
+      "currency": "USD",
+      "total_price": 5158,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-08",
+        "description": "Free cancellation until Sep 8 11:59 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80Oswv-7s_Ec0VowhE6Npn4BlBhv8Vfee4joV3H8HKxTzKUPo7vlbcTYounf8Ny22aMlu49oV6O5NPe_ghz_Yw2YpzhKf3gkaBRruHizOzdUwf2-v1SiSopGo7ig9hJS7b_LKfRul_q24cj8wejdUwzM7vy1bK_f7hI9tOb03KF97EBOb_imfZV5KF-ZD1HAFsqjVouw&pcurl=https://www.booking.com/searchresults.en.html?dest_id%3D247914%26highlighted_hotels%3D247914%26dest_type%3Dhotel%26checkin%3D2026-09-10%26checkout%3D2026-09-13%26group_adults%3D2%26req_adults%3D2%26show_room%3D24791434_130614277_2_2_0%26lang%3Den%26selected_currency%3DUSD%26exrt%3D1.00000000%26ext_price_total%3D5158.41%26ext_price_tax%3D672.21%26xfc%3DUSD%26hca%3Dm%26group_children%3D0%26req_children%3D0%26%26ts%3D1786460446%26no_rooms%3D1%26edgtid%3DgvWshohDQwCeDQFentMS5w%26efpc%3DRIayClFYtBov%26utm_source%3Dmetagha%26utm_medium%3Dlocaluniversal%26utm_campaign%3DGB%26utm_term%3Dhotel-247914%26utm_content%3Ddev-desktop_los-3_bw-30_dow-Thursday_defdate-1_room-0_gstadt-2_rateid-public_aud-0_gacid-_mcid-10_ppa-0_clrid-0_ad-0_gstkid-0_checkin-20260910_ppt-%26aid%3D2127493%26label%3Dmetagha-link-LUGB-hotel-247914_dev-desktop_los-3_bw-30_dow-Thursday_defdate-1_room-0_gstadt-2_rateid-public_aud-0_gacid-_mcid-10_ppa-0_clrid-0_ad-0_gstkid-0_checkin-20260910_ppt-&s=AD1XQnlvBnRmoyFbHYw9PC2_XnEN&ap=1"
+    },
+    {
+      "provider": "klook",
+      "price": 1874,
+      "currency": "USD",
+      "total_price": 5623,
+      "is_official": false,
+      "cancellation": {
+        "kind": "free_until",
+        "free_until": "2026-09-09",
+        "description": "Free cancellation until Sep 9 3:00 PM"
+      },
+      "booking_url": "https://www.google.com/travel/lodging/clk?pc=AA80OswxyB6Qk3SNWauRGqyKVAJToddIvty29zobrp_b0JWZrAxz65Sm9wCA011OmTKrAjohKWvemcfB4zA8UWmfTzvuJmIgJCCNtS16ZHK8A8x6hpmpWDrQYpZNvMnd1eRt8TM5tho5h8yDQR0OiElJD8U6jNUeTUAh_VcGCmP9ewC32SxvpwE&pcurl=https://api.klktech.com/v1/meta/hotels/detail/404628/?hotelid%3D404628%26check_in%3D2026-09-10%26check_out%3D2026-09-13%26aid%3D28539%26campaignid%3D%26adult_num%3D2%26lead_time%3D30%26child_num%3D0%26childages%3D%26room_num%3D1%26google_site%3Dlocaluniversal%26length_of_stay%3D3%26partner_currency%3DUSD%26click_type%3Dhotel%26click_price_total%3D5622.73%26price_tax%3D731.93%26price_fees%3D0.00%26rate_key%3D1-1-208671129%26user_country%3DGB%26click_currency%3DUSD%26_currency%3DUSD%26device%3Ddesktop%26partner_hotelid%3D404628%26language%3Den%26audience_list%3D%26verification%3Dfalse%26booking_source%3Dcpc%26isPromoted%3D0%26utm_source%3DMSE%26utm_medium%3DGoogle%26utm_campaign%3D28539%26utm_term%3D404628%26utm_content%3DUSD%26isAdClick%3D0%26prid%3DForeign-Other%26arrival_fees%3D0.000%26lowest%3Dtrue%26mse_trace_id%3DMDA5ZTJlOC0wMDllMmU4LTE3ODY0NTg3NzQuZi5vOjE6MDoyOjA6MToyNTI6MjU1OkFV%26mse_search_token%3DMDA5ZTJlOC0wMDllMmU4LTE3ODY0NTg3NzQuZi5vOjE6MDoyOjA6MToyNTI6MjU1OkFV%26price_total%3DUSD-5622.730%26price_type%3DInbound-desktop%26klc_l1%3DMSE%26klc_l2%3DGoogle%26age%3D&s=AD1XQnn7GuNMM-Xp-xYmqSGTgaya&ap=1"
     }
   ],
   "amenity_labels": [],
@@ -873,7 +1603,7 @@
     {
       "author": "Rose E M",
       "rating": null,
-      "body": "\"Then the night of my event, 10 people were stuck in the elevator for 20\u00a0mins.\"",
+      "body": "\"Then the night of my event, 10 people were stuck in the elevator for 20 mins.\"",
       "review_date": null,
       "source": null
     },
