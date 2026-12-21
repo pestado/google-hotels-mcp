@@ -6,7 +6,7 @@ import asyncio
 import atexit
 import threading
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Final, TypeVar
 
 from typing_extensions import Self
 
@@ -14,7 +14,7 @@ from ghotels.errors import GHotelsError
 from ghotels.models.enums import Currency, SortBy
 from ghotels.parsing import parse_detail_response, parse_search_response
 from ghotels.protocol import RPC_ID, build_detail_payload, build_search_payload
-from ghotels.transport import Transport
+from ghotels.transport import RpcTransport, Transport
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine
@@ -25,8 +25,10 @@ if TYPE_CHECKING:
 
 T = TypeVar("T")
 
-_DEFAULT_MAX_HOTELS = 5
-_DEFAULT_DETAIL_CONCURRENCY = 4
+_DEFAULT_MAX_HOTELS: Final = 5
+_DEFAULT_DETAIL_CONCURRENCY: Final = 4
+#: Absolute ceiling on hotels enriched per call across CLI and MCP surfaces.
+HARD_MAX_HOTELS: Final = 15
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,10 @@ class EnrichedHotel:
         return self.detail is not None
 
 
+def _none_last(value: float | None, *, desc: bool = False) -> tuple[bool, float]:
+    return (True, 0.0) if value is None else (False, -value if desc else value)
+
+
 def _stable_sort(hotels: list[Hotel], sort_by: SortBy) -> list[Hotel]:
     """Re-sort parsed results so an explicit ``sort_by`` is monotonic.
 
@@ -57,22 +63,15 @@ def _stable_sort(hotels: list[Hotel], sort_by: SortBy) -> list[Hotel]:
     missing the key always sink to the end. RELEVANCE keeps Google's order.
     """
     if sort_by is SortBy.LOWEST_PRICE:
-        return sorted(hotels, key=lambda h: (h.price is None, h.price.amount if h.price else 0))
+        return sorted(hotels, key=lambda h: _none_last(h.price.amount if h.price else None))
     if sort_by is SortBy.HIGHEST_RATING:
         return sorted(
-            hotels,
-            key=lambda h: (
-                h.rating is None or h.rating.score is None,
-                -(h.rating.score if h.rating and h.rating.score is not None else 0.0),
-            ),
+            hotels, key=lambda h: _none_last(h.rating.score if h.rating else None, desc=True)
         )
     if sort_by is SortBy.MOST_REVIEWED:
         return sorted(
             hotels,
-            key=lambda h: (
-                h.rating is None or h.rating.review_count is None,
-                -(h.rating.review_count if h.rating and h.rating.review_count is not None else 0),
-            ),
+            key=lambda h: _none_last(h.rating.review_count if h.rating else None, desc=True),
         )
     return hotels
 
@@ -88,11 +87,11 @@ class AsyncGoogleHotels:
 
     def __init__(
         self,
-        transport: Transport | None = None,
+        transport: RpcTransport | None = None,
         *,
         detail_concurrency: int = _DEFAULT_DETAIL_CONCURRENCY,
     ) -> None:
-        self._transport = transport or Transport()
+        self._transport: RpcTransport = transport if transport is not None else Transport()
         self._detail_concurrency = max(1, detail_concurrency)
 
     async def aclose(self) -> None:
@@ -145,6 +144,10 @@ class AsyncGoogleHotels:
         if filters.dates is None:
             msg = "search_with_details requires filters.dates — rate plans are date-keyed"
             raise ValueError(msg)
+        if max_hotels < 1:
+            msg = f"max_hotels must be >= 1, got {max_hotels}"
+            raise ValueError(msg)
+        dates = filters.dates
         hotels = await self.search(filters)
         top = hotels[:max_hotels]
         semaphore = asyncio.Semaphore(self._detail_concurrency)
@@ -152,12 +155,11 @@ class AsyncGoogleHotels:
         async def enrich(hotel: Hotel) -> EnrichedHotel:
             if not hotel.entity_key:
                 return EnrichedHotel(hotel=hotel, error="missing entity_key", retryable=False)
-            assert filters.dates is not None  # noqa: S101 - narrowed above, for mypy
             async with semaphore:
                 try:
                     detail = await self.details(
                         hotel.entity_key,
-                        dates=filters.dates,
+                        dates=dates,
                         guests=filters.guests,
                         currency=filters.currency,
                         location=filters.location,
@@ -183,7 +185,7 @@ class GoogleHotels:
 
     def __init__(
         self,
-        transport: Transport | None = None,
+        transport: RpcTransport | None = None,
         *,
         detail_concurrency: int = _DEFAULT_DETAIL_CONCURRENCY,
     ) -> None:
@@ -203,10 +205,13 @@ class GoogleHotels:
         atexit.unregister(self.close)
         if self._loop.is_closed():
             return
-        self._run(self._api.aclose())
-        self._loop.call_soon_threadsafe(self._loop.stop)
-        self._thread.join(timeout=5)
-        self._loop.close()
+        try:
+            self._run(self._api.aclose())
+        finally:
+            self._loop.call_soon_threadsafe(self._loop.stop)
+            self._thread.join(timeout=5)
+            if not self._thread.is_alive():
+                self._loop.close()
 
     def __enter__(self) -> Self:
         return self

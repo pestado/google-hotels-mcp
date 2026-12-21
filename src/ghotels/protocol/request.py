@@ -35,15 +35,12 @@ ENDPOINT: Final = "https://www.google.com/_/TravelFrontendUi/data/batchexecute"
 
 #: Neutral query text used for detail lookups when the caller has no location.
 _NEUTRAL_QUERY: Final = "hotels"
+_DEFAULT_ADULTS: Final = 2
 
 
 def build_search_payload(filters: SearchFilters) -> list[Any]:
     """Build the inner RPC payload for a list-view search."""
-    return [
-        filters.location.query,
-        _search_params(filters),
-        _request_meta(entity_key=None),
-    ]
+    return [filters.location.query, _search_params(filters), _request_meta(entity_key=None)]
 
 
 def build_detail_payload(
@@ -70,11 +67,7 @@ def build_detail_payload(
         guests=guests or Guests(),
         currency=currency,
     )
-    return [
-        filters.location.query,
-        _search_params(filters),
-        _request_meta(entity_key=cleaned_key),
-    ]
+    return [filters.location.query, _search_params(filters), _request_meta(entity_key=cleaned_key)]
 
 
 def encode_form_body(inner_payload: list[Any], rpc_id: str = RPC_ID) -> bytes:
@@ -105,7 +98,7 @@ def _party_block(guests: Guests) -> list[Any] | None:
     Each adult contributes a ``[3]`` marker and each child an age-bucket
     pair, followed by a constant ``1``.
     """
-    if guests.adults == 2 and not guests.child_ages:  # noqa: PLR2004 - the wire default party
+    if guests.adults == _DEFAULT_ADULTS and not guests.child_ages:
         return None
     party: list[list[int]] = [[ADULT_MARKER]] * guests.adults
     party += [child_age_bucket(age) for age in guests.child_ages]

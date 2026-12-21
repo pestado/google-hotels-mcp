@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Any
 from rich.console import Console
 from rich.table import Table
 
-from ghotels.envelope import dump_enriched, dump_model, success_envelope
-from ghotels.models.detail import CancellationKind
+from ghotels.envelope import success_envelope
+from ghotels.models.detail import Cancellation, CancellationKind
 
 if TYPE_CHECKING:
     from ghotels.api import EnrichedHotel
@@ -19,6 +19,12 @@ if TYPE_CHECKING:
 console = Console()
 
 _MAX_TEXT_AMENITIES = 4
+_CANCELLATION_LABELS = {
+    CancellationKind.FREE: "free",
+    CancellationKind.PARTIAL_REFUND: "partial refund",
+    CancellationKind.NON_REFUNDABLE: "non-refundable",
+    CancellationKind.UNKNOWN: "—",
+}
 
 
 def emit_json(kind: str, query: dict[str, Any], results: list[dict[str, Any]]) -> None:
@@ -72,23 +78,29 @@ def render_search_table(hotels: list[Hotel], title: str) -> None:
     )
 
 
-def _cancellation_text(kind: CancellationKind, free_until: str | None) -> str:
-    if kind is CancellationKind.FREE_UNTIL and free_until:
-        return f"free until {free_until}"
-    return {
-        CancellationKind.FREE: "free",
-        CancellationKind.PARTIAL_REFUND: "partial refund",
-        CancellationKind.NON_REFUNDABLE: "non-refundable",
-        CancellationKind.UNKNOWN: "—",
-    }.get(kind, "—")
+def _cancellation_text(cancellation: Cancellation) -> str:
+    if cancellation.kind is CancellationKind.FREE_UNTIL and cancellation.free_until:
+        return f"free until {cancellation.free_until}"
+    return _CANCELLATION_LABELS.get(cancellation.kind, "—")
+
+
+def _render_offer_table(title: str, rows: list[tuple[str, int, str, Cancellation]]) -> None:
+    table = Table(title=title)
+    table.add_column("Provider")
+    table.add_column("Price/night", justify="right")
+    table.add_column("Cancellation")
+    for provider, price, currency, cancellation in rows:
+        table.add_row(provider, f"{price:,} {currency}", _cancellation_text(cancellation))
+    console.print(table)
 
 
 def render_detail(detail: HotelDetail) -> None:
-    """Print one hotel's full record: header lines, then a rate table."""
+    """Print one hotel's full record: header lines, room rates, and organic offers."""
     console.print(f"[bold]{detail.name}[/bold]", highlight=False)
     for label, value in (
         ("Address", detail.address),
         ("Phone", detail.phone),
+        ("Website", detail.website_url),
         ("About", detail.description),
     ):
         if value:
@@ -98,18 +110,24 @@ def render_detail(detail: HotelDetail) -> None:
         console.print(f"  [dim]Rating:[/dim] {detail.rating.score}{reviews}", highlight=False)
 
     for room in detail.rooms:
-        table = Table(title=f"{room.name} — rates")
-        table.add_column("Provider")
-        table.add_column("Price/night", justify="right")
-        table.add_column("Cancellation")
-        for rate in room.rates:
-            table.add_row(
-                rate.provider,
-                f"{rate.price:,} {rate.currency}",
-                _cancellation_text(rate.cancellation.kind, str(rate.cancellation.free_until or "")),
-            )
-        console.print(table)
-    if not detail.rooms:
+        _render_offer_table(
+            f"{room.name} — rates",
+            [(r.provider, r.price, r.currency, r.cancellation) for r in room.rates],
+        )
+    if detail.summary_offers:
+        _render_offer_table(
+            "Other providers (property-level)",
+            [
+                (
+                    f"{o.provider} (official)" if o.is_official else o.provider,
+                    o.price,
+                    o.currency,
+                    o.cancellation,
+                )
+                for o in detail.summary_offers
+            ],
+        )
+    if not detail.rooms and not detail.summary_offers:
         console.print("[dim]No rate plans returned for this date window.[/dim]")
 
 
@@ -125,13 +143,3 @@ def render_enriched(items: list[EnrichedHotel]) -> None:
                 highlight=False,
             )
         console.print()
-
-
-def search_results_json(hotels: list[Hotel]) -> list[dict[str, Any]]:
-    """JSON-safe records for search results."""
-    return [dump_model(h) for h in hotels]
-
-
-def enriched_results_json(items: list[EnrichedHotel]) -> list[dict[str, Any]]:
-    """JSON-safe records for enrichment outcomes."""
-    return [dump_enriched(item) for item in items]

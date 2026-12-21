@@ -33,10 +33,6 @@ def decode_envelope(raw: str, rpc_id: str) -> Any:  # noqa: ANN401 - payload sha
     if not raw:
         msg = "empty response body"
         raise TransportError(msg)
-    lowered = raw.lower()
-    if any(marker in lowered for marker in _BLOCK_MARKERS):
-        msg = "Google served an anti-bot interstitial; back off before retrying"
-        raise RateLimitedError(msg)
 
     for frame in _iter_frames(raw.removeprefix(_ENVELOPE_PREFIX)):
         if frame[1] != rpc_id:
@@ -50,6 +46,11 @@ def decode_envelope(raw: str, rpc_id: str) -> Any:  # noqa: ANN401 - payload sha
         except json.JSONDecodeError as exc:
             msg = f"frame for {rpc_id} carries invalid JSON payload: {exc}"
             raise ProtocolError(msg) from exc
+
+    lowered = raw.lower()
+    if any(marker in lowered for marker in _BLOCK_MARKERS):
+        msg = "Google served an anti-bot interstitial; back off before retrying"
+        raise RateLimitedError(msg)
 
     msg = f"no {rpc_id} frame in response (head: {raw[:160]!r})"
     raise ProtocolError(msg)

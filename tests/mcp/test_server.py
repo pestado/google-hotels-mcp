@@ -1,37 +1,23 @@
 """MCP server tests via an in-process FastMCP client (no network)."""
 
 import json
-from pathlib import Path
 
 import pytest
 from fastmcp import Client
+from pydantic import ValidationError
 
 from ghotels.api import AsyncGoogleHotels
 from ghotels.mcp import runtime
+from ghotels.mcp.config import McpSettings
 from ghotels.mcp.server import mcp
-
-FIXTURES = Path(__file__).parent.parent / "fixtures"
+from ghotels.models import Currency, SortBy
 
 DATE_ARGS = {"check_in": "2026-09-10", "check_out": "2026-09-13"}
 
 
-class ScriptedTransport:
-    def __init__(self):
-        self.search_inner = json.loads((FIXTURES / "search_response.json").read_text())
-        self.detail_inner = json.loads((FIXTURES / "detail_response.json").read_text())
-
-    async def post_rpc(self, rpc_id, payload):
-        if payload[2][5] is None:
-            return self.search_inner
-        return self.detail_inner
-
-    async def aclose(self):
-        pass
-
-
 @pytest.fixture(autouse=True)
-def scripted_api():
-    runtime.set_api(AsyncGoogleHotels(ScriptedTransport()))
+def scripted_api(fixture_transport):
+    runtime.set_api(AsyncGoogleHotels(fixture_transport))
     yield
     runtime.set_api(None)
 
@@ -170,3 +156,36 @@ class TestPrompts:
                 },
             )
         assert "max_hotels=15" in result.messages[0].content.text
+
+
+class TestSchemaAndConfig:
+    async def test_search_with_details_exposes_parameter_descriptions(self):
+        async with Client(mcp) as client:
+            tools = {t.name: t for t in await client.list_tools()}
+        props = tools["search_hotels_with_details"].inputSchema["properties"]
+        for param in ("adults", "currency", "sort_by", "amenities", "brands", "free_cancellation"):
+            assert props[param].get("description"), f"missing description for {param}"
+
+    def test_mcp_settings_validates_and_normalizes_enums(self, monkeypatch):
+        monkeypatch.setenv("GHOTELS_MCP_DEFAULT_CURRENCY", "eur")
+        monkeypatch.setenv("GHOTELS_MCP_DEFAULT_SORT_BY", "lowest-price")
+        cfg = McpSettings()
+        assert cfg.default_currency is Currency.EUR
+        assert cfg.default_sort_by is SortBy.LOWEST_PRICE
+
+        monkeypatch.setenv("GHOTELS_MCP_DEFAULT_CURRENCY", "NOT_A_CURRENCY")
+        with pytest.raises(ValidationError):
+            McpSettings()
+
+    async def test_runtime_aclose_only_closes_owned_client(self, fixture_transport):
+        closed = []
+
+        async def track_close():
+            closed.append(True)
+
+        fixture_transport.aclose = track_close
+        injected = AsyncGoogleHotels(fixture_transport)
+        runtime.set_api(injected)
+        await runtime.aclose_api()
+        assert not closed
+        assert runtime.get_api() is injected

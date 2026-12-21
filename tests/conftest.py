@@ -7,13 +7,36 @@ deselected by default so the offline suite stays deterministic. Opt in with
 
 from __future__ import annotations
 
+import json
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class FixtureTransport:
+    """In-memory RpcTransport backed by the captured search and detail fixtures."""
+
+    def __init__(self) -> None:
+        self.search_inner = json.loads((FIXTURES / "search_response.json").read_text())
+        self.detail_inner = json.loads((FIXTURES / "detail_response.json").read_text())
+
+    async def post_rpc(self, rpc_id, payload):
+        return self.search_inner if payload[2][5] is None else self.detail_inner
+
+    async def aclose(self) -> None:
+        pass
+
+
+@pytest.fixture
+def fixture_transport() -> FixtureTransport:
+    return FixtureTransport()
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

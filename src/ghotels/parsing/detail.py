@@ -37,7 +37,7 @@ from ghotels.models.detail import (
     Room,
     SummaryOffer,
 )
-from ghotels.parsing._pluck import google_url, pluck, positive_int
+from ghotels.parsing._pluck import google_url, is_int, pluck, pluck_str, positive_int
 from ghotels.parsing.cancellation import cancellation_from_slot
 from ghotels.parsing.entry import find_hotel_entries, parse_hotel_entry
 
@@ -96,28 +96,19 @@ def parse_detail_response(
         raise ProtocolError(msg)
 
     currency = (base.price.currency if base.price else None) or requested_currency or "USD"
+    raw_url = pluck_str(entry, 2, 29, 2)
 
     return HotelDetail(
         **base.model_dump(),
-        description=_string_slot(entry, 11, 0),
-        address=_string_slot(entry, 2, 1, 0, 0, 0),
-        phone=_string_slot(entry, 2, 2, 0),
-        website_url=_http_url_slot(entry, 2, 29, 2),
+        description=pluck_str(entry, 11, 0),
+        address=pluck_str(entry, 2, 1, 0, 0, 0),
+        phone=pluck_str(entry, 2, 2, 0),
+        website_url=raw_url if raw_url and raw_url.startswith(("http://", "https://")) else None,
         rooms=_rooms(entry, currency, reference),
         summary_offers=_summary_offers(entry, currency, reference),
         amenity_labels=_amenity_labels(entry),
         reviews=_reviews(entry),
     )
-
-
-def _string_slot(entry: list[Any], *path: int) -> str | None:
-    value = pluck(entry, *path)
-    return value if isinstance(value, str) and value else None
-
-
-def _http_url_slot(entry: list[Any], *path: int) -> str | None:
-    value = pluck(entry, *path)
-    return value if isinstance(value, str) and value.startswith(("http://", "https://")) else None
 
 
 def _rooms(entry: list[Any], currency: str, reference: date | None) -> tuple[Room, ...]:
@@ -297,7 +288,7 @@ def _review(entry: object) -> Review | None:
     rating: int | None = None
 
     for scalar in _flatten(entry):
-        if rating is None and isinstance(scalar, int) and 1 <= scalar <= _MAX_RATING:
+        if rating is None and is_int(scalar) and 1 <= scalar <= _MAX_RATING:
             rating = scalar
         elif isinstance(scalar, str):
             if body is None and len(scalar) > _MIN_REVIEW_BODY_LEN:
@@ -332,8 +323,8 @@ def _parse_summary_offer(
 ) -> SummaryOffer | None:
     if not isinstance(item, list):
         return None
-    provider = pluck(item, 0, 0)
-    if not isinstance(provider, str) or not provider:
+    provider = pluck_str(item, 0, 0)
+    if provider is None:
         return None
     price = _parse_price_label(pluck(item, 12, 4))
     if price is None:

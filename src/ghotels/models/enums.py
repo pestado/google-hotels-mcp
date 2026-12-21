@@ -11,7 +11,20 @@ from __future__ import annotations
 from enum import Enum
 
 
-class Currency(str, Enum):
+class _NormalizedEnum(str, Enum):
+    """Case-, hyphen-, and whitespace-insensitive string enum."""
+
+    @classmethod
+    def _missing_(cls, value: object) -> _NormalizedEnum | None:
+        if isinstance(value, str):
+            normalized = "_".join(value.replace("-", " ").split()).upper()
+            for member in cls:
+                if member.value == normalized:
+                    return member
+        return None
+
+
+class Currency(_NormalizedEnum):
     """ISO 4217 currencies the Google Hotels endpoint accepts.
 
     The currency code is embedded in the request's filter record and echoed
@@ -36,14 +49,14 @@ class Currency(str, Enum):
     ZAR = "ZAR"
 
 
-class PropertyType(str, Enum):
+class PropertyType(_NormalizedEnum):
     """Kind of property to search for."""
 
     HOTELS = "HOTELS"
     VACATION_RENTALS = "VACATION_RENTALS"
 
 
-class SortBy(str, Enum):
+class SortBy(_NormalizedEnum):
     """Result ordering.
 
     ``RELEVANCE`` is Google's default ("Recommended") and has no explicit
@@ -56,7 +69,7 @@ class SortBy(str, Enum):
     MOST_REVIEWED = "MOST_REVIEWED"
 
 
-class MinRating(str, Enum):
+class MinRating(_NormalizedEnum):
     """Minimum guest-rating filter (Google offers exactly these three steps)."""
 
     THREE_FIVE_PLUS = "THREE_FIVE_PLUS"
@@ -64,7 +77,7 @@ class MinRating(str, Enum):
     FOUR_FIVE_PLUS = "FOUR_FIVE_PLUS"
 
 
-class Amenity(str, Enum):
+class Amenity(_NormalizedEnum):
     """Amenity filters confirmed to work against the live endpoint."""
 
     PARKING = "PARKING"
@@ -87,7 +100,7 @@ class Amenity(str, Enum):
     EV_CHARGER = "EV_CHARGER"
 
 
-class Brand(str, Enum):
+class Brand(_NormalizedEnum):
     """Hotel brand families with confirmed wire identifiers."""
 
     IHG = "IHG"

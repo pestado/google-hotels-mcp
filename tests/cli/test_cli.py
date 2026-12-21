@@ -1,7 +1,6 @@
 """CLI behavior over scripted transports (no network)."""
 
 import json
-from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -10,30 +9,14 @@ from ghotels.api import GoogleHotels
 from ghotels.cli import runtime
 from ghotels.cli.app import app, reroute_bare_query
 
-FIXTURES = Path(__file__).parent.parent / "fixtures"
-
 runner = CliRunner()
 
 DATE_FLAGS = ["--check-in", "2026-09-10", "--check-out", "2026-09-13"]
 
 
-class ScriptedTransport:
-    def __init__(self):
-        self.search_inner = json.loads((FIXTURES / "search_response.json").read_text())
-        self.detail_inner = json.loads((FIXTURES / "detail_response.json").read_text())
-
-    async def post_rpc(self, rpc_id, payload):
-        if payload[2][5] is None:
-            return self.search_inner
-        return self.detail_inner
-
-    async def aclose(self):
-        pass
-
-
 @pytest.fixture(autouse=True)
-def scripted_client(monkeypatch):
-    monkeypatch.setattr(runtime, "make_client", lambda: GoogleHotels(ScriptedTransport()))
+def scripted_client(monkeypatch, fixture_transport):
+    monkeypatch.setattr(runtime, "make_client", lambda: GoogleHotels(fixture_transport))
 
 
 class TestRouting:
