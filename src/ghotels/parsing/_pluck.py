@@ -35,6 +35,12 @@ def positive_int(value: object, *, ceiling: int | None = None) -> int | None:
     return value
 
 
+def pluck_str(tree: Any, *path: int) -> str | None:  # noqa: ANN401 - arbitrary decoded JSON
+    """Return the value at ``path`` if it is a non-empty string, else ``None``."""
+    value = pluck(tree, *path)
+    return value if isinstance(value, str) and value else None
+
+
 def google_url(deeplink: object) -> str | None:
     """Resolve a root-relative Google path to an absolute ``https://www.google.com`` URL."""
     if isinstance(deeplink, str) and deeplink.startswith("/"):

@@ -147,6 +147,13 @@ class TestAsyncApi:
         assert enriched[2].ok
         assert enriched[3].ok
 
+    async def test_search_with_details_rejects_non_positive_max_hotels(self, search_inner):
+        api = AsyncGoogleHotels(ScriptedTransport(search_inner=search_inner))
+        filters = SearchFilters(location=Location(query="x"), dates=DATES)
+        for bad in (0, -1):
+            with pytest.raises(ValueError, match="max_hotels must be >= 1"):
+                await api.search_with_details(filters, max_hotels=bad)
+
     async def test_enrich_propagates_programmer_errors(self, search_inner):
         class ExplodingTransport(ScriptedTransport):
             async def post_rpc(self, rpc_id, payload):
@@ -182,3 +189,15 @@ class TestSyncFacade:
         api = GoogleHotels(ScriptedTransport(search_inner=search_inner))
         api.close()
         assert api.close in unregistered
+
+    def test_close_stops_loop_even_if_aclose_raises(self, search_inner):
+        class FailingCloseTransport(ScriptedTransport):
+            async def aclose(self):
+                msg = "close boom"
+                raise RuntimeError(msg)
+
+        api = GoogleHotels(FailingCloseTransport(search_inner=search_inner))
+        with pytest.raises(RuntimeError, match="close boom"):
+            api.close()
+        assert api._loop.is_closed()
+        assert not api._thread.is_alive()

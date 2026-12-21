@@ -37,6 +37,7 @@ from ghotels.models import (
     SearchFilters,
     SortBy,
     StayDates,
+    SummaryOffer,
 )
 
 try:
@@ -74,6 +75,7 @@ __all__ = [
     "Settings",
     "SortBy",
     "StayDates",
+    "SummaryOffer",
     "TransportError",
     "__version__",
 ]

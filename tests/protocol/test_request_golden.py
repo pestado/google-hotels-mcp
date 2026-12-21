@@ -140,3 +140,19 @@ def test_detail_payload_strips_entity_key_whitespace():
     clean = build_detail_payload("ChkI-example-entity-key", dates=dates)
     padded = build_detail_payload("  ChkI-example-entity-key  ", dates=dates)
     assert padded == clean
+
+
+def test_duplicate_filter_values_are_deduplicated():
+    unique = SearchFilters(
+        location=Location(query="tokyo hotels"),
+        amenities=[Amenity.POOL, Amenity.WIFI],
+        brands=[Brand.HILTON],
+        star_classes=[4, 5],
+    )
+    duplicated = SearchFilters(
+        location=Location(query="tokyo hotels"),
+        amenities=[Amenity.POOL, Amenity.WIFI, Amenity.POOL],
+        brands=[Brand.HILTON, Brand.HILTON],
+        star_classes=[5, 4, 5],
+    )
+    assert build_search_payload(duplicated) == build_search_payload(unique)

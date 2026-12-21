@@ -16,12 +16,6 @@ FIXTURES = Path(__file__).parent.parent / "fixtures"
 REFERENCE = date(2026, 9, 10)
 
 
-def normalize(detail):
-    data = detail.model_dump(mode="json")
-    data["amenities"] = sorted(data["amenities"])
-    return data
-
-
 class TestGolden:
     """Pin the full parse of a live-captured detail response."""
 
@@ -29,7 +23,7 @@ class TestGolden:
         inner = json.loads((FIXTURES / "detail_response.json").read_text())
         golden = json.loads((FIXTURES / "detail_parsed_golden.json").read_text())
         parsed = parse_detail_response(inner, requested_currency="USD", reference=REFERENCE)
-        assert normalize(parsed) == golden
+        assert parsed.model_dump(mode="json") == golden
 
     def test_golden_sanity(self):
         golden = json.loads((FIXTURES / "detail_parsed_golden.json").read_text())

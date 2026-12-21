@@ -104,6 +104,29 @@ class TestCodex:
         assert "[mcp_servers.google_hotels]" in message
         assert 'command = "/bin/ghotels"' in message
 
+    def test_windows_backslashes_escaped_in_toml(self, monkeypatch):
+        monkeypatch.setattr(
+            shutil,
+            "which",
+            lambda name: r"C:\Users\dev\ghotels.exe" if name == "ghotels" else None,
+        )
+        snippet = codex.config_snippet()
+        assert r'command = "C:\\Users\\dev\\ghotels.exe"' in snippet
+
+
+class TestClaudeEdgeCases:
+    def test_non_object_desktop_config_returns_guidance(self, monkeypatch, tmp_path):
+        config_path = tmp_path / "Claude" / "claude_desktop_config.json"
+        config_path.parent.mkdir()
+        config_path.write_text("[]")
+        monkeypatch.setattr(
+            shutil, "which", lambda name: "/bin/ghotels" if name == "ghotels" else None
+        )
+        monkeypatch.setattr(claude, "desktop_config_path", lambda: config_path)
+        message = claude.register()
+        assert "JSON object" in message
+        assert config_path.read_text() == "[]"
+
 
 class TestChatGPT:
     def test_instructions(self):

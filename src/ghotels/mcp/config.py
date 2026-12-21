@@ -7,8 +7,10 @@ from typing import Final
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-#: Absolute ceiling on hotels enriched per call, regardless of configuration.
-HARD_MAX_HOTELS: Final = 15
+from ghotels.api import HARD_MAX_HOTELS
+from ghotels.models.enums import Currency, SortBy
+
+__all__ = ["ENVIRONMENT_DOC", "HARD_MAX_HOTELS", "SETTINGS", "McpSettings"]
 
 
 class McpSettings(BaseSettings):
@@ -17,8 +19,8 @@ class McpSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="GHOTELS_MCP_")
 
     default_adults: int = Field(default=2, ge=1, le=12)
-    default_currency: str = Field(default="USD", min_length=3, max_length=3)
-    default_sort_by: str = "RELEVANCE"
+    default_currency: Currency = Field(default=Currency.USD)
+    default_sort_by: SortBy = Field(default=SortBy.RELEVANCE)
     max_results: int | None = Field(
         default=None,
         ge=1,

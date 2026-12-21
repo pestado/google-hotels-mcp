@@ -16,14 +16,29 @@ if TYPE_CHECKING:
     from pydantic import BaseModel
 
     from ghotels.api import EnrichedHotel
+    from ghotels.models.enums import Currency
+    from ghotels.models.filters import Guests, StayDates
 
 
 def dump_model(model: BaseModel) -> dict[str, Any]:
-    """JSON-safe dict for a domain model, with deterministic amenity order."""
-    data = model.model_dump(mode="json")
-    if isinstance(data.get("amenities"), list):
-        data["amenities"] = sorted(data["amenities"])
-    return data
+    """JSON-safe dict for a domain model."""
+    return model.model_dump(mode="json")
+
+
+def detail_query(
+    entity_key: str,
+    *,
+    dates: StayDates,
+    guests: Guests,
+    currency: Currency,
+) -> dict[str, Any]:
+    """Canonical ``query`` object for detail-lookup envelopes."""
+    return {
+        "entity_key": entity_key,
+        "dates": dates.model_dump(mode="json"),
+        "guests": guests.model_dump(mode="json"),
+        "currency": currency.value,
+    }
 
 
 def dump_enriched(item: EnrichedHotel) -> dict[str, Any]:

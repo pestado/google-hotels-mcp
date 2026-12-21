@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Annotated, Any
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp import FastMCP
 from pydantic import Field
 
 from ghotels.envelope import (
+    detail_query,
     dump_enriched,
     dump_model,
     error_envelope,
@@ -24,80 +26,97 @@ from ghotels.envelope import (
 from ghotels.errors import GHotelsError
 from ghotels.mcp import runtime
 from ghotels.mcp.config import ENVIRONMENT_DOC, HARD_MAX_HOTELS, SETTINGS
-from ghotels.mcp.inputs import (
-    ToolInputError,
-    build_search_filters,
-    parse_dates,
-    parse_enum,
-    parse_guests,
-)
-from ghotels.models import Currency
+from ghotels.mcp.inputs import build_search_filters, parse_enum, parse_guests
+from ghotels.models import Currency, StayDates
 
-mcp: FastMCP = FastMCP("Google Hotels MCP")
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+
+@asynccontextmanager
+async def _lifespan(_server: FastMCP) -> AsyncIterator[None]:
+    """Ensure the shared HTTP session closes cleanly on server shutdown."""
+    try:
+        yield
+    finally:
+        await runtime.aclose_api()
+
+
+mcp: FastMCP = FastMCP("Google Hotels MCP", lifespan=_lifespan)
 
 _READ_ONLY = {"title": "", "readOnlyHint": True, "idempotentHint": True}
+
+QueryParam = Annotated[
+    str, Field(description="City or property query, e.g. 'hotels in Paris' or 'Hilton Tokyo'.")
+]
+AdultsParam = Annotated[int, Field(ge=1, le=12, description="Adult guests.")]
+ChildrenParam = Annotated[
+    int, Field(ge=0, le=8, description="Child count. Provide child_ages when > 0.")
+]
+ChildAgesParam = Annotated[list[int] | None, Field(description="One age (0-17) per child.")]
+CurrencyParam = Annotated[str, Field(description="ISO 4217 code, e.g. 'USD', 'EUR'.")]
+SortByParam = Annotated[
+    str, Field(description="RELEVANCE (default), LOWEST_PRICE, HIGHEST_RATING, or MOST_REVIEWED.")
+]
+HotelClassParam = Annotated[
+    list[int] | None, Field(description="Star classes to include, e.g. [4, 5].")
+]
+AmenitiesParam = Annotated[
+    list[str] | None,
+    Field(
+        description=(
+            "Amenity filters, e.g. ['WIFI', 'POOL', 'GYM', 'SPA', 'PARKING', "
+            "'BREAKFAST', 'PET_FRIENDLY', 'KID_FRIENDLY', 'WHEELCHAIR_ACCESSIBLE']."
+        )
+    ),
+]
+BrandsParam = Annotated[
+    list[str] | None,
+    Field(description="Brand families, e.g. ['HILTON', 'MARRIOTT', 'HYATT', 'IHG']."),
+]
+MinGuestRatingParam = Annotated[
+    float | None, Field(description="Guest-rating floor: 3.5, 4.0, or 4.5.")
+]
+FreeCancellationParam = Annotated[
+    bool,
+    Field(
+        description=(
+            "Refundable stays only. Use for 'refundable', 'flexible booking', "
+            "'cancel anytime', or 'free cancellation'."
+        )
+    ),
+]
+EcoCertifiedParam = Annotated[bool, Field(description="Eco-certified properties only.")]
+SpecialOffersParam = Annotated[bool, Field(description="Current deals only.")]
+PriceMinParam = Annotated[int | None, Field(ge=0, description="Min per-night price.")]
+PriceMaxParam = Annotated[int | None, Field(ge=0, description="Max per-night price.")]
+PropertyTypeParam = Annotated[str, Field(description="HOTELS (default) or VACATION_RENTALS.")]
 
 
 @mcp.tool(annotations={**_READ_ONLY, "title": "Search Hotels"})
 async def search_hotels(
-    query: Annotated[
-        str, Field(description="City or property query, e.g. 'hotels in Paris' or 'Hilton Tokyo'.")
-    ],
+    query: QueryParam,
     check_in: Annotated[
         str | None, Field(description="Check-in date YYYY-MM-DD. Omit for flexible dates.")
     ] = None,
     check_out: Annotated[
         str | None, Field(description="Check-out date YYYY-MM-DD. Required when check_in is set.")
     ] = None,
-    adults: Annotated[
-        int, Field(ge=1, le=12, description="Adult guests.")
-    ] = SETTINGS.default_adults,
-    children: Annotated[
-        int, Field(ge=0, le=8, description="Child count. Provide child_ages when > 0.")
-    ] = 0,
-    child_ages: Annotated[list[int] | None, Field(description="One age (0-17) per child.")] = None,
-    currency: Annotated[
-        str, Field(description="ISO 4217 code, e.g. 'USD', 'EUR'.")
-    ] = SETTINGS.default_currency,
-    sort_by: Annotated[
-        str,
-        Field(description="RELEVANCE (default), LOWEST_PRICE, HIGHEST_RATING, or MOST_REVIEWED."),
-    ] = SETTINGS.default_sort_by,
-    hotel_class: Annotated[
-        list[int] | None, Field(description="Star classes to include, e.g. [4, 5].")
-    ] = None,
-    amenities: Annotated[
-        list[str] | None,
-        Field(
-            description=(
-                "Amenity filters, e.g. ['WIFI', 'POOL', 'GYM', 'SPA', 'PARKING', "
-                "'BREAKFAST', 'PET_FRIENDLY', 'KID_FRIENDLY', 'WHEELCHAIR_ACCESSIBLE']."
-            )
-        ),
-    ] = None,
-    brands: Annotated[
-        list[str] | None,
-        Field(description="Brand families, e.g. ['HILTON', 'MARRIOTT', 'HYATT', 'IHG']."),
-    ] = None,
-    min_guest_rating: Annotated[
-        float | None, Field(description="Guest-rating floor: 3.5, 4.0, or 4.5.")
-    ] = None,
-    free_cancellation: Annotated[
-        bool,
-        Field(
-            description=(
-                "Refundable stays only. Use for 'refundable', 'flexible booking', "
-                "'cancel anytime', or 'free cancellation'."
-            )
-        ),
-    ] = False,
-    eco_certified: Annotated[bool, Field(description="Eco-certified properties only.")] = False,
-    special_offers: Annotated[bool, Field(description="Current deals only.")] = False,
-    price_min: Annotated[int | None, Field(ge=0, description="Min per-night price.")] = None,
-    price_max: Annotated[int | None, Field(ge=0, description="Max per-night price.")] = None,
-    property_type: Annotated[
-        str, Field(description="HOTELS (default) or VACATION_RENTALS.")
-    ] = "HOTELS",
+    adults: AdultsParam = SETTINGS.default_adults,
+    children: ChildrenParam = 0,
+    child_ages: ChildAgesParam = None,
+    currency: CurrencyParam = SETTINGS.default_currency.value,
+    sort_by: SortByParam = SETTINGS.default_sort_by.value,
+    hotel_class: HotelClassParam = None,
+    amenities: AmenitiesParam = None,
+    brands: BrandsParam = None,
+    min_guest_rating: MinGuestRatingParam = None,
+    free_cancellation: FreeCancellationParam = False,
+    eco_certified: EcoCertifiedParam = False,
+    special_offers: SpecialOffersParam = False,
+    price_min: PriceMinParam = None,
+    price_max: PriceMaxParam = None,
+    property_type: PropertyTypeParam = "HOTELS",
     max_results: Annotated[
         int | None, Field(ge=1, le=25, description="Cap the result list.")
     ] = SETTINGS.max_results,
@@ -135,7 +154,7 @@ async def search_hotels(
             property_type=property_type,
         )
         hotels = await runtime.get_api().search(filters)
-    except (ToolInputError, GHotelsError) as exc:
+    except (ValueError, GHotelsError) as exc:
         return error_envelope("search", exc)
     if max_results is not None:
         hotels = hotels[:max_results]
@@ -149,10 +168,10 @@ async def get_hotel_details(
     entity_key: Annotated[str, Field(description="Hotel identifier from a search_hotels result.")],
     check_in: Annotated[str, Field(description="Check-in date YYYY-MM-DD.")],
     check_out: Annotated[str, Field(description="Check-out date YYYY-MM-DD.")],
-    adults: Annotated[int, Field(ge=1, le=12)] = SETTINGS.default_adults,
-    children: Annotated[int, Field(ge=0, le=8)] = 0,
-    child_ages: Annotated[list[int] | None, Field(description="One age per child.")] = None,
-    currency: Annotated[str, Field(description="ISO 4217 code.")] = SETTINGS.default_currency,
+    adults: AdultsParam = SETTINGS.default_adults,
+    children: ChildrenParam = 0,
+    child_ages: ChildAgesParam = None,
+    currency: CurrencyParam = SETTINGS.default_currency.value,
 ) -> dict[str, Any]:
     """Deep detail for ONE hotel: rooms, per-provider rates, cancellation.
 
@@ -161,29 +180,21 @@ async def get_hotel_details(
     comparison use search_hotels_with_details instead.
     """
     try:
-        dates = parse_dates(check_in, check_out)
-        if dates is None:
-            msg = "check_in and check_out are required"
-            raise ToolInputError(msg)  # noqa: TRY301 - single funnel to the error envelope
+        dates = StayDates.require_pair(check_in, check_out)
         guests = parse_guests(adults, children, child_ages)
         currency_code = parse_enum(Currency, currency, "currency")
         detail = await runtime.get_api().details(
             entity_key, dates=dates, guests=guests, currency=currency_code
         )
-    except (ToolInputError, GHotelsError) as exc:
+    except (ValueError, GHotelsError) as exc:
         return error_envelope("detail", exc)
-    query = {
-        "entity_key": entity_key,
-        "dates": dates.model_dump(mode="json"),
-        "guests": guests.model_dump(mode="json"),
-        "currency": currency_code.value,
-    }
+    query = detail_query(entity_key, dates=dates, guests=guests, currency=currency_code)
     return success_envelope("detail", query, [dump_model(detail)])
 
 
 @mcp.tool(annotations={**_READ_ONLY, "title": "Search Hotels With Details"})
 async def search_hotels_with_details(
-    query: Annotated[str, Field(description="City or property query.")],
+    query: QueryParam,
     check_in: Annotated[str, Field(description="Check-in date YYYY-MM-DD (required).")],
     check_out: Annotated[str, Field(description="Check-out date YYYY-MM-DD (required).")],
     max_hotels: Annotated[
@@ -192,21 +203,21 @@ async def search_hotels_with_details(
             ge=1, le=HARD_MAX_HOTELS, description=f"Top-N to enrich (hard cap {HARD_MAX_HOTELS})."
         ),
     ] = SETTINGS.default_max_hotels,
-    adults: Annotated[int, Field(ge=1, le=12)] = SETTINGS.default_adults,
-    children: Annotated[int, Field(ge=0, le=8)] = 0,
-    child_ages: Annotated[list[int] | None, Field()] = None,
-    currency: Annotated[str, Field()] = SETTINGS.default_currency,
-    sort_by: Annotated[str, Field()] = SETTINGS.default_sort_by,
-    hotel_class: Annotated[list[int] | None, Field()] = None,
-    amenities: Annotated[list[str] | None, Field()] = None,
-    brands: Annotated[list[str] | None, Field()] = None,
-    min_guest_rating: Annotated[float | None, Field()] = None,
-    free_cancellation: Annotated[bool, Field()] = False,
-    eco_certified: Annotated[bool, Field()] = False,
-    special_offers: Annotated[bool, Field()] = False,
-    price_min: Annotated[int | None, Field(ge=0)] = None,
-    price_max: Annotated[int | None, Field(ge=0)] = None,
-    property_type: Annotated[str, Field()] = "HOTELS",
+    adults: AdultsParam = SETTINGS.default_adults,
+    children: ChildrenParam = 0,
+    child_ages: ChildAgesParam = None,
+    currency: CurrencyParam = SETTINGS.default_currency.value,
+    sort_by: SortByParam = SETTINGS.default_sort_by.value,
+    hotel_class: HotelClassParam = None,
+    amenities: AmenitiesParam = None,
+    brands: BrandsParam = None,
+    min_guest_rating: MinGuestRatingParam = None,
+    free_cancellation: FreeCancellationParam = False,
+    eco_certified: EcoCertifiedParam = False,
+    special_offers: SpecialOffersParam = False,
+    price_min: PriceMinParam = None,
+    price_max: PriceMaxParam = None,
+    property_type: PropertyTypeParam = "HOTELS",
 ) -> dict[str, Any]:
     """Search plus parallel room/rate/cancellation detail for the top N hotels.
 
@@ -236,7 +247,7 @@ async def search_hotels_with_details(
             property_type=property_type,
         )
         items = await runtime.get_api().search_with_details(filters, max_hotels=max_hotels)
-    except (ToolInputError, GHotelsError, ValueError) as exc:
+    except (ValueError, GHotelsError) as exc:
         return error_envelope("enrich", exc)
     return success_envelope(
         "enrich", filters.model_dump(mode="json"), [dump_enriched(item) for item in items]
@@ -286,7 +297,7 @@ def compare_hotels_in_city_prompt(
 def configuration_resource() -> str:
     """The server's live configuration, JSON-encoded."""
     payload = {
-        "defaults": SETTINGS.model_dump(),
+        "defaults": SETTINGS.model_dump(mode="json"),
         "hard_max_hotels": HARD_MAX_HOTELS,
         "environment": ENVIRONMENT_DOC,
     }

@@ -10,19 +10,13 @@ from ghotels.parsing.entry import extract_kgmid, find_hotel_entries
 FIXTURES = Path(__file__).parent.parent / "fixtures"
 
 
-def normalize(hotel):
-    data = hotel.model_dump(mode="json")
-    data["amenities"] = sorted(data["amenities"])
-    return data
-
-
 class TestGolden:
     """Pin the full parse of a live-captured response (New York, Sep 2026)."""
 
     def test_parse_is_stable(self):
         inner = json.loads((FIXTURES / "search_response.json").read_text())
         golden = json.loads((FIXTURES / "search_parsed_golden.json").read_text())
-        assert [normalize(h) for h in parse_search_response(inner)] == golden
+        assert [h.model_dump(mode="json") for h in parse_search_response(inner)] == golden
 
     def test_golden_sanity(self):
         golden = json.loads((FIXTURES / "search_parsed_golden.json").read_text())
@@ -129,6 +123,16 @@ class TestFieldExtraction:
         assert hotel.price.taxes_and_fees == 120
         assert hotel.price.check_in.isoformat() == "2026-09-10"
         assert hotel.price.check_out.isoformat() == "2026-09-13"
+
+    def test_out_of_range_scores_ignored_without_raising(self):
+        entry = make_entry()
+        entry[7] = [[9.5, 42]]
+        entry[2] = [[40.7, -74.0], [[1, "4.5"], [2, "6.2"], [3, "-1.0"]]]
+        (hotel,) = parse_search_response([entry])
+        assert hotel.rating is not None
+        assert hotel.rating.score is None
+        assert hotel.rating.review_count == 42
+        assert [c.label for c in hotel.rating.categories] == ["location"]
 
 
 class TestKgmidExtraction:

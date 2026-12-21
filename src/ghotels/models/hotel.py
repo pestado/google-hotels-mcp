@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date  # noqa: TC003 - pydantic needs the runtime type
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 from ghotels.models.enums import Amenity  # noqa: TC001 - pydantic needs the runtime type
 
@@ -100,3 +100,7 @@ class Hotel(BaseModel):
 
     nearby: tuple[NearbyPlace, ...] = ()
     image_urls: tuple[str, ...] = ()
+
+    @field_serializer("amenities", when_used="json")
+    def _serialize_amenities(self, value: frozenset[Amenity]) -> list[str]:
+        return sorted(a.value for a in value)

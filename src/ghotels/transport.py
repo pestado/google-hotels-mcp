@@ -15,7 +15,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import Any
+from typing import Any, Final, Protocol
 
 from curl_cffi import CurlError
 from curl_cffi.requests import AsyncSession
@@ -34,10 +34,22 @@ from ghotels.protocol import ENDPOINT, decode_envelope, encode_form_body
 
 logger = logging.getLogger(__name__)
 
-_RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
-_CLIENT_ERROR_FLOOR = 400
+_HTTP_TOO_MANY_REQUESTS: Final = 429
+_RETRYABLE_STATUSES: Final = frozenset({_HTTP_TOO_MANY_REQUESTS, 500, 502, 503, 504})
+_CLIENT_ERROR_FLOOR: Final = 400
+_HEADERS: Final = {"content-type": "application/x-www-form-urlencoded;charset=UTF-8"}
 
-_HEADERS = {"content-type": "application/x-www-form-urlencoded;charset=UTF-8"}
+
+class RpcTransport(Protocol):
+    """Structural contract for any transport backing :class:`~ghotels.AsyncGoogleHotels`."""
+
+    async def post_rpc(self, rpc_id: str, payload: list[Any]) -> Any:  # noqa: ANN401 - Google's shape
+        """POST one RPC and return its decoded inner payload."""
+        ...
+
+    async def aclose(self) -> None:
+        """Release any underlying network resources."""
+        ...
 
 
 class TokenBucket:
@@ -132,7 +144,9 @@ class Transport:
         status = response.status_code
         if status in _RETRYABLE_STATUSES:
             msg = f"HTTP {status} from endpoint"
-            raise RateLimitedError(msg) if status == 429 else TransportError(msg)  # noqa: PLR2004
+            raise (
+                RateLimitedError(msg) if status == _HTTP_TOO_MANY_REQUESTS else TransportError(msg)
+            )
         if status >= _CLIENT_ERROR_FLOOR:
             msg = f"HTTP {status} from endpoint — request likely malformed"
             raise ProtocolError(msg)

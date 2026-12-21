@@ -8,10 +8,7 @@ from typing import Annotated
 import typer
 
 from ghotels import __version__
-from ghotels.cli.commands.details import details
-from ghotels.cli.commands.enrich import enrich
-from ghotels.cli.commands.mcp import mcp, mcp_http, setup
-from ghotels.cli.commands.search import search
+from ghotels.cli.commands import details, enrich, mcp, mcp_http, search, setup
 
 app = typer.Typer(
     name="ghotels",
@@ -27,7 +24,10 @@ app.command(name="mcp")(mcp)
 app.command(name="mcp-http")(mcp_http)
 app.command()(setup)
 
-_KNOWN_COMMANDS = frozenset({"search", "details", "enrich", "mcp", "mcp-http", "setup"})
+_KNOWN_COMMANDS = frozenset(
+    cmd.name or (cmd.callback.__name__.replace("_", "-") if cmd.callback else "")
+    for cmd in app.registered_commands
+)
 
 
 def _version_callback(*, value: bool) -> None:

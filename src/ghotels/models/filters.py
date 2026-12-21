@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date  # noqa: TC003 - pydantic needs the runtime type
+from datetime import date, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -17,6 +18,14 @@ from ghotels.models.enums import (
 
 MAX_CHILD_AGE = 17
 MAX_STAR_CLASS = 5
+
+
+def _parse_iso_date(value: str, label: str) -> date:
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d").date()  # noqa: DTZ007 - date-only
+    except ValueError:
+        msg = f"{label} must be YYYY-MM-DD, got {value!r}"
+        raise ValueError(msg) from None
 
 
 class Location(BaseModel):
@@ -85,6 +94,28 @@ class StayDates(BaseModel):
 
     check_in: date
     check_out: date
+
+    @classmethod
+    def from_pair(cls, check_in: str | None, check_out: str | None) -> StayDates | None:
+        """Parse an optional ``YYYY-MM-DD`` pair; enforces both-or-neither."""
+        if check_in is None and check_out is None:
+            return None
+        if check_in is None or check_out is None:
+            msg = "check_in and check_out must be given together"
+            raise ValueError(msg)
+        return cls(
+            check_in=_parse_iso_date(check_in, "check_in"),
+            check_out=_parse_iso_date(check_out, "check_out"),
+        )
+
+    @classmethod
+    def require_pair(cls, check_in: str | None, check_out: str | None) -> StayDates:
+        """Parse a required ``YYYY-MM-DD`` pair."""
+        dates = cls.from_pair(check_in, check_out)
+        if dates is None:
+            msg = "check_in and check_out are required — rate plans are date-keyed"
+            raise ValueError(msg)
+        return dates
 
     @model_validator(mode="after")
     def _ordered(self) -> StayDates:
@@ -168,6 +199,11 @@ class SearchFilters(BaseModel):
                 msg = f"star classes must be 1-{MAX_STAR_CLASS}, got {star}"
                 raise ValueError(msg)
         return value
+
+    @field_validator("amenities", "brands", "star_classes", mode="after")
+    @classmethod
+    def _dedupe(cls, value: list[Any]) -> list[Any]:
+        return list(dict.fromkeys(value))
 
     @model_validator(mode="after")
     def _price_band_ordered(self) -> SearchFilters:

@@ -69,3 +69,7 @@ class TestDecodeEnvelope:
         raw = f")]}}'\n\n{len(chunk)}\n{chunk}"
         with pytest.raises(ProtocolError, match="invalid JSON payload"):
             decode_envelope(raw, RPC_ID)
+
+    def test_antibot_phrase_inside_valid_payload_is_not_rate_limited(self):
+        payload = ["Guest review: avoid the unusual traffic near the airport and /sorry/ street."]
+        assert decode_envelope(wrap(payload), RPC_ID) == payload

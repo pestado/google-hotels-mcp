@@ -34,7 +34,7 @@ import binascii
 import re
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final, TypeGuard
 
 from ghotels.models.hotel import (
     CategoryScore,
@@ -43,14 +43,18 @@ from ghotels.models.hotel import (
     PriceSnapshot,
     RatingSummary,
 )
-from ghotels.parsing._pluck import is_int, is_number, pluck
+from ghotels.parsing._pluck import is_int, is_number, pluck, pluck_str
 from ghotels.protocol.ids import AMENITY_BY_ID
+
+if TYPE_CHECKING:
+    from ghotels.models.enums import Amenity
 
 _MIN_ENTRY_LEN: Final = 20
 _COORD_PAIR_LEN: Final = 2
 _MAX_IMAGES: Final = 10
 _MAX_NEARBY: Final = 20
 _MAX_STAR: Final = 5
+_MAX_RATING_SCORE: Final = 5.0
 _BREAKDOWN_LEN: Final = 4
 
 _CATEGORY_LABELS: Final = {1: "location", 2: "rooms", 3: "service", 4: "cleanliness", 5: "value"}
@@ -103,17 +107,13 @@ def extract_kgmid(entity_key: str) -> str | None:
     return None
 
 
-def _is_hotel_entry(node: object) -> bool:
+def _is_hotel_entry(node: object) -> TypeGuard[list[Any]]:
     """Structural test: name at [1], coords at [2][0], an id at [9] or [20]."""
     if not isinstance(node, list) or len(node) < _MIN_ENTRY_LEN:
         return False
-    name = pluck(node, 1)
-    if not isinstance(name, str) or not name:
+    if pluck_str(node, 1) is None:
         return False
-    fid = pluck(node, 9)
-    entity_key = pluck(node, 20)
-    has_id = (isinstance(fid, str) and fid) or (isinstance(entity_key, str) and entity_key)
-    if not has_id:
+    if pluck_str(node, 9) is None and pluck_str(node, 20) is None:
         return False
     coords = pluck(node, 2, 0)
     return (
@@ -129,7 +129,7 @@ def find_hotel_entries(tree: Any) -> list[list[Any]]:  # noqa: ANN401 - decoded 
 
     def descend(node: object) -> None:
         if _is_hotel_entry(node):
-            found.append(node)  # type: ignore[arg-type]  # narrowed by _is_hotel_entry
+            found.append(node)
             return
         if isinstance(node, list):
             for child in node:
@@ -144,11 +144,11 @@ def find_hotel_entries(tree: Any) -> list[list[Any]]:  # noqa: ANN401 - decoded 
 
 def parse_hotel_entry(entry: list[Any]) -> Hotel | None:
     """Convert one raw entry into a :class:`Hotel`; ``None`` if nameless."""
-    name = pluck(entry, 1)
-    if not isinstance(name, str) or not name:
+    name = pluck_str(entry, 1)
+    if name is None:
         return None
 
-    entity_key = _string_at(entry, 20)
+    entity_key = pluck_str(entry, 20)
     coords = _coordinates(entry)
     meta = _entry_metadata(entry)
 
@@ -156,8 +156,8 @@ def parse_hotel_entry(entry: list[Any]) -> Hotel | None:
         name=name,
         entity_key=entity_key,
         kgmid=extract_kgmid(entity_key) if entity_key else None,
-        fid=_string_at(entry, 9),
-        google_hotel_id=_string_at(entry, 25),
+        fid=pluck_str(entry, 9),
+        google_hotel_id=pluck_str(entry, 25),
         latitude=coords.latitude if coords else None,
         longitude=coords.longitude if coords else None,
         star_class=_star_class(entry),
@@ -170,11 +170,6 @@ def parse_hotel_entry(entry: list[Any]) -> Hotel | None:
         nearby=meta.nearby,
         image_urls=tuple(_image_urls(entry)),
     )
-
-
-def _string_at(entry: list[Any], index: int) -> str | None:
-    value = pluck(entry, index)
-    return value if isinstance(value, str) and value else None
 
 
 def _coordinates(entry: list[Any]) -> _Coordinates | None:
@@ -216,8 +211,8 @@ def _price_snapshot(entry: list[Any]) -> PriceSnapshot | None:
     display = pluck(entry, 6, 2, 1, 4)
     if not is_number(display) or display <= 0:
         return None
-    currency = pluck(entry, 6, 1, 3)
-    if not isinstance(currency, str) or not currency:
+    currency = pluck_str(entry, 6, 1, 3)
+    if currency is None:
         return None
 
     window = _rate_window(pluck(entry, 6, 1, 4))
@@ -254,7 +249,7 @@ def _rating_summary(entry: list[Any], categories: list[CategoryScore]) -> Rating
 
     head = pluck(block, 0)
     if isinstance(head, list) and len(head) >= 2:  # noqa: PLR2004 - [score, count] pair
-        if is_number(head[0]):
+        if is_number(head[0]) and 0.0 <= float(head[0]) <= _MAX_RATING_SCORE:
             score = float(head[0])
         if is_int(head[1]):
             count = head[1]
@@ -277,9 +272,9 @@ def _rating_summary(entry: list[Any], categories: list[CategoryScore]) -> Rating
     )
 
 
-def _amenity_set(entry: list[Any]) -> frozenset[Any]:
+def _amenity_set(entry: list[Any]) -> frozenset[Amenity]:
     """Collect available amenities from the ``[available, wire_id]`` pairs at [10]."""
-    amenities = set()
+    amenities: set[Amenity] = set()
 
     def descend(node: object) -> None:
         if not isinstance(node, list):
@@ -319,7 +314,7 @@ def _is_category_block(node: list[Any]) -> bool:
         isinstance(item, list)
         and len(item) == 2  # noqa: PLR2004 - [id, "score"] pair
         and is_int(item[0])
-        and 1 <= item[0] <= 5  # noqa: PLR2004 - category id range
+        and 1 <= item[0] <= _MAX_STAR
         and isinstance(item[1], str)
         for item in node
     )
@@ -331,6 +326,8 @@ def _category_scores(node: list[Any]) -> list[CategoryScore]:
         try:
             score = float(score_text)
         except ValueError:
+            continue
+        if not 0.0 <= score <= _MAX_RATING_SCORE:
             continue
         label = _CATEGORY_LABELS.get(category_id, f"category_{category_id}")
         scores.append(CategoryScore(label=label, score=score))
